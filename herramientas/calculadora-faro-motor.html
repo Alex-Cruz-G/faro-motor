@@ -3,150 +3,219 @@
 <head>
 <meta charset="utf-8">
 <title>Calculadora de presupuestos Faro Motor</title>
-<meta name="claude:search" content="Calculadora de presupuestos para un negocio de detailing a domicilio. Eliges tipo de coche, servicio, extras y kilómetros, y calcula el precio final con IVA, el beneficio y lo que hay que apartar para Hacienda. Funciona en móvil y ordenador.">
+<meta name="claude:search" content="Calculadora de presupuestos para un negocio de detailing a domicilio. Eliges paquete, tamaño del coche, extras y zona, y calcula el precio final con IVA, el desglose para el cliente, el beneficio y lo que hay que apartar para Hacienda. Crea un mensaje listo para copiar o enviar por WhatsApp.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:wght@400;500&display=swap">
 <style>
-/* Layout: una columna en móvil, formulario a la izquierda y resultado fijo a la derecha en ordenador */
-:root{--paper:#f3efe8;--card:#fbf9f5;--ink:#1c1714;--ink2:#5b524a;--line:#ddd5c8;--acc:#2c4a6e;--acc-ink:#fff;--ok:#2f6b3f;--warn:#9a5a12;--bad:#a63232;--serif:'Newsreader',Georgia,serif;--sans:'Hanken Grotesk',system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#171310;--card:#201b17;--ink:#f1ebe2;--ink2:#a89e92;--line:#3a322b;--acc:#8fb0d8;--acc-ink:#10151c;--ok:#7fc08f;--warn:#e0a85a;--bad:#e58a8a;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#171310;--card:#201b17;--ink:#f1ebe2;--ink2:#a89e92;--line:#3a322b;--acc:#8fb0d8;--acc-ink:#10151c;--ok:#7fc08f;--warn:#e0a85a;--bad:#e58a8a;color-scheme:dark}
-*{box-sizing:border-box}html,body{margin:0}body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--sans)}
+/* Mismos colores y letras que la web (crema, Newsreader + Hanken Grotesk) */
+:root{--paper:#f3efe8;--card:#fbf9f5;--ink:#1c1714;--ink2:#5b524a;--line:#ddd5c8;--acc:#2c4a6e;--acc-ink:#fff;--soft:#e6ecf3;--ok:#2f6b3f;--warn:#9a5a12;--bad:#a63232;--serif:'Newsreader',Georgia,serif;--sans:'Hanken Grotesk',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#171310;--card:#201b17;--ink:#f1ebe2;--ink2:#a89e92;--line:#3a322b;--acc:#8fb0d8;--acc-ink:#10151c;--soft:#1f2a37;--ok:#7fc08f;--warn:#e0a85a;--bad:#e58a8a;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#171310;--card:#201b17;--ink:#f1ebe2;--ink2:#a89e92;--line:#3a322b;--acc:#8fb0d8;--acc-ink:#10151c;--soft:#1f2a37;--ok:#7fc08f;--warn:#e0a85a;--bad:#e58a8a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--sans);overflow-x:clip}
 h1,h2{text-wrap:balance;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 16px 150px;display:grid;gap:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font:500 clamp(1.6rem,4vw,2.2rem)/1.05 var(--serif)}header p{color:var(--ink2);font-size:.9rem;margin:4px 0 0}
+.cols{display:grid;gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+section h2{font:600 1rem var(--sans);display:flex;gap:10px;align-items:center}
+section h2 i{font-style:normal;font:600 .8rem var(--sans);width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;font:500 .95rem var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left}
+.chip small{display:block;font-weight:400;color:var(--ink2);font-size:.8rem}
+.chip[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}.chip[aria-pressed="true"] small{color:inherit;opacity:.85}
+.chip:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.cards .chip{border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+.cards .chip b{font:500 1.5rem/1.1 var(--serif)}
+.note:empty{display:none}.soon{border-style:dashed!important}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+label{font-weight:500}
+.sw{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px;font-weight:500}
+.sw input{width:22px;height:22px;accent-color:var(--acc);margin:0;flex:none}
+input[type=number]{font:500 1rem var(--sans);width:110px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);text-align:right}
+.hint{color:var(--ink2);font-size:.85rem;margin:0}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.9rem;margin:0}
+.big{font:500 clamp(2.8rem,8vw,3.6rem)/1 var(--serif);font-variant-numeric:tabular-nums}
+.big small{font-size:1rem;font-family:var(--sans);color:var(--ink2)}
+dl{margin:0;display:grid;gap:6px}dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px;font-variant-numeric:tabular-nums}dt{color:var(--ink2)}dd{margin:0;font-weight:500;white-space:nowrap}
+dl div.sum{border-bottom:0;padding-top:2px}dl div.sum dt,dl div.sum dd{color:var(--ink);font-weight:600}
+dl div.sub dt,dl div.sub dd{font-size:.88rem}
+.tag{font-weight:600;font-size:.9rem;padding:8px 12px;border-radius:8px;border:1px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns>*{flex:1 1 140px}
+.btn{font:600 1rem var(--sans);min-height:48px;border-radius:10px;border:0;background:var(--acc);color:var(--acc-ink);cursor:pointer;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+textarea{font:400 .95rem/1.4 var(--sans);width:100%;min-height:110px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);resize:vertical}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--paper);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar b{font:500 1.8rem var(--serif);font-variant-numeric:tabular-nums}.bar span{font-size:.85rem;opacity:.8}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+[hidden]{display:none!important}
+@media (min-width:880px){.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}.res{position:sticky;top:16px}.bar{display:none}.wrap{padding-bottom:32px}}
+.cfg{display:grid;gap:8px;margin-top:12px}.cfg .row{border-bottom:1px solid var(--line);padding-bottom:8px}.cfg h3{font:600 .85rem var(--sans);color:var(--ink2);margin:12px 0 0}
 </style>
 </head>
 <body>
-<style>
-.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 140px;display:grid;gap:16px}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-header h1{font:500 1.5rem var(--serif)}header span{color:var(--ink2);font-size:.85rem}
-.cols{display:grid;gap:16px;min-width:0}
-@media (min-width:860px){.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}.res{position:sticky;top:16px}.bar{display:none}.wrap{padding-bottom:32px}}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
-section h2{font:600 .8rem var(--sans);color:var(--ink2);letter-spacing:.02em}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{appearance:none;font:500 .95rem var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
-.chip:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.svc{display:grid;gap:8px}
-.svc .chip{border-radius:10px;display:flex;justify-content:space-between;text-align:left;gap:8px}
-.svc small{opacity:.8;font-weight:400}
-.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-label{font-weight:500}
-input[type=number]{font:500 1rem var(--sans);width:110px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);text-align:right}
-.hint{color:var(--ink2);font-size:.85rem;margin:0}
-.big{font:500 3.2rem/1 var(--serif);font-variant-numeric:tabular-nums}
-.big small{font-size:1rem;font-family:var(--sans);color:var(--ink2)}
-dl{margin:0;display:grid;gap:6px}dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px;font-variant-numeric:tabular-nums}dt{color:var(--ink2)}dd{margin:0;font-weight:500}
-.tag{font-weight:600;font-size:.9rem;padding:8px 12px;border-radius:8px;border:1px solid currentColor}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-.btn{font:600 1rem var(--sans);min-height:48px;border-radius:10px;border:0;background:var(--acc);color:var(--acc-ink);cursor:pointer;padding:0 16px}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
-textarea{font:400 .95rem/1.4 var(--sans);width:100%;min-height:96px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);resize:vertical}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--paper);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:12px}
-.bar b{font:500 1.8rem var(--serif);font-variant-numeric:tabular-nums}.bar span{font-size:.85rem;opacity:.8}
-details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
-summary{cursor:pointer;font-weight:600;min-height:32px}
-.cfg{display:grid;gap:8px;margin-top:12px}.cfg .row{border-bottom:1px solid var(--line);padding-bottom:8px}
-</style>
 <div class="wrap">
-<header><h1>Presupuesto Faro Motor</h1><span>Precios con IVA</span></header>
+<header><div><h1>Presupuesto Faro Motor</h1><p>Mismos paquetes y precios que la web. Todos los precios llevan el IVA incluido.</p></div><button class="btn alt" id="new" type="button">Nuevo presupuesto</button></header>
 <div class="cols">
-<div style="display:grid;gap:16px;min-width:0">
-<section><h2>1. Tipo de coche</h2><div class="chips" id="sizes"></div><p class="hint" id="sizeHint"></p></section>
-<section><h2>2. Servicio</h2><div class="svc" id="svcs"></div>
-<div class="row"><label for="dirty">Muy sucio, pelos de mascota o manchas fuertes</label><button class="chip" id="dirty" type="button" aria-pressed="false">No</button></div></section>
-<section><h2>3. Extras</h2><div class="chips" id="extras"></div>
-<div class="row" id="pickRow" hidden><label for="pick">Precio de recogida y entrega</label><input id="pick" type="number" inputmode="decimal" min="0" step="1"></div></section>
-<section><h2>4. Distancia desde tu casa</h2>
-<div class="row"><label for="km">Kilómetros, solo ida</label><input id="km" type="number" inputmode="decimal" min="0" step="1" value="3"></div>
-<p class="hint" id="zoneHint"></p>
-<div class="row"><label for="disc">Descuento en € (con IVA)</label><input id="disc" type="number" inputmode="decimal" min="0" step="1" value="0"></div></section>
-<details><summary>Ajustar precios y costes</summary><div class="cfg" id="cfg"></div>
-<div class="row" style="margin-top:12px"><button class="btn alt" id="reset" type="button">Volver a los precios originales</button></div></details>
+<div style="display:grid;gap:16px">
+<section><h2><i>1</i>Paquete</h2><div class="cards" id="svcs"></div>
+<label class="sw" id="launchRow"><input type="checkbox" id="launch"> Oferta de lanzamiento (10 primeros clientes, una vez por cliente)</label>
+<p class="hint" id="launchHint"></p><p class="note" id="soonNote" hidden>Premium sale en la web como «Próximamente». Úsalo solo para hacer cuentas, todavía no lo ofrezcas.</p></section>
+<section><h2><i>2</i>Coche</h2><div class="chips" id="sizes"></div><p class="hint" id="sizeHint"></p>
+<label class="sw"><input type="checkbox" id="dirty"> Muy sucio, pelos de mascota o manchas fuertes <span class="hint" id="dirtyPct"></span></label></section>
+<section><h2><i>3</i>Extras</h2><div class="cards" id="extras"></div>
+<div class="row" id="pickRow" hidden><label for="pick">Precio de recogida y entrega (en la web pone «a consultar»)</label><input id="pick" type="number" inputmode="decimal" min="0" step="1"></div></section>
+<section><h2><i>4</i>Zona</h2><div class="chips" id="zones"></div><p class="hint" id="zoneHint"></p><p class="note" id="boostHint"></p>
+<div class="row"><label for="km">Kilómetros desde tu casa, solo ida <span class="hint">(para tus gastos de gasolina y tiempo)</span></label><input id="km" type="number" inputmode="decimal" min="0" step="1" value="3"></div></section>
+<section><h2><i>5</i>Descuento</h2><div class="row"><label for="disc">Descuento en € (con IVA)</label><input id="disc" type="number" inputmode="decimal" min="0" step="1" value="0"></div></section>
+<details><summary>Ajustar precios, costes e impuestos</summary><div class="cfg" id="cfg"></div>
+<div class="row" style="margin-top:12px"><button class="btn alt" id="reset" type="button">Volver a los precios de la web</button></div></details>
 </div>
-<div class="res" style="display:grid;gap:16px;min-width:0">
+<div class="res" style="display:grid;gap:16px">
 <section><h2>Precio para el cliente</h2>
 <div class="big"><span id="total">0</span> €<small> IVA incluido</small></div>
 <dl id="lines"></dl>
-<textarea id="msg" aria-label="Mensaje para el cliente" readonly></textarea>
-<button class="btn" id="copy" type="button">Copiar mensaje</button><p class="hint" id="copyNote" role="status"></p></section>
-<section><h2>Tu cuenta con este trabajo</h2><dl id="mine"></dl><div class="tag" id="verdict"></div></section>
+<textarea id="msg" aria-label="Mensaje para el cliente"></textarea>
+<div class="btns"><button class="btn" id="copy" type="button">Copiar mensaje</button><a class="btn alt" id="wa" href="#" target="_blank" rel="noopener">Abrir en WhatsApp</a></div>
+<p class="hint" id="copyNote" role="status"></p></section>
+<section><h2>Tus cuentas con este trabajo</h2><dl id="mine"></dl><div class="tag" id="verdict"></div>
+<p class="hint">El IRPF es una reserva aproximada para la renta. La cuota de autónomo no está incluida.</p></section>
 </div></div></div>
 <div class="bar"><div><span>Total con IVA</span><br><b id="barTotal">0 €</b></div><span id="barSub"></span></div>
 <script>
-const DEF={iva:.21,irpf:.2,costKm:.2,hKm:.035,dirty:.2,
+{
+// Precios de la web (web/index.html, 17-12-2026). Los costes, horas, tamaños, "muy sucio" y recogida son internos.
+const DEF={v:2,iva:.21,irpf:.2,minH:15,costKm:.2,hKm:.035,dirty:.2,ivaProd:true,
+ svc:[{n:'Mantenimiento',p:69,launch:59,cost:4,h:1.5},{n:'Integral',p:129,cost:12,h:3.5},{n:'Premium',p:200,cost:25,h:5,soon:true}],
  sizes:[['Compacto',1],['Berlina',1.1],['SUV',1.2],['Monovolumen',1.3],['Furgoneta',1.4]],
- svc:[['Mantenimiento',69,4,1.5],['Integral',129,12,3.5],['Premium',200,25,5]],
- ext:[['Limpieza de motor',30,2,.5],['Hidratación de cuero',50,5,.75],['Desinfección de olores',20,2,.25],['Recogida y entrega',25,0,1]],
- zones:[[5,0],[15,8],[30,15]],over:.8};
+ ext:[{n:'Limpieza de motor',p:30,cost:2,h:.5},{n:'Hidratación de cuero',p:50,cost:5,h:.75},{n:'Desinfección de olores',p:20,cost:2,h:.25},{n:'Recogida y entrega',p:25,cost:0,h:1,pick:true}],
+ zones:[{n:'Torrejón de Ardoz',p:0,km:3},{n:'Municipios cercanos',p:8,km:12,sub:'Alcalá, San Fernando, Coslada, Paracuellos, Daganzo, Loeches, Ajalvir'},{n:'Otros hasta 30 km',p:15,km:25},{n:'Más de 30 km',p:15,km:40,far:true}],
+ over:.8};
+const KEY='faro-cfg-v2';
+const $=i=>document.getElementById(i),clone=o=>JSON.parse(JSON.stringify(o));
+const eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const pct=x=>Math.round(x*100)+' %',low=t=>/^[A-ZÁÉÍÓÚ]+$/.test(t)?t:t.toLowerCase();
 let cfg,S;
-const $=i=>document.getElementById(i),eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-const clone=o=>JSON.parse(JSON.stringify(o));
-function zoneFee(km){const z=cfg.zones.find(z=>km<=z[0]);if(z)return z[1];const l=cfg.zones[cfg.zones.length-1];return l[1]+(km-l[0])*cfg.over}
+
+// Cálculo puro: también lo usa la autocomprobación de abajo.
 function calc(s,c){
- const sz=c.sizes[s.size],sv=c.svc[s.svc];
- const base=sv[1]*sz[1]*(s.dirty?1+c.dirty:1);
- let ext=0,extCost=0,extH=0,pick=false;
- c.ext.forEach((x,i)=>{if(s.ext[i]){const p=i===3?s.pick:x[1];ext+=p;extCost+=x[2];extH+=x[3];if(i===3)pick=true}});
- const km=Math.max(0,s.km),transport=zoneFee(km);
- const total=Math.max(0,Math.round(base+ext+transport-s.disc));
- const net=total/(1+c.iva),ivaAmt=total-net;
- const trips=pick?2:1,cost=sv[2]+extCost+km*2*c.costKm*trips;
- const hours=sv[3]+extH+km*2*c.hKm*trips;
- const profit=net-cost,irpf=Math.max(0,profit)*c.irpf,clean=profit-irpf;
- return{base,ext,transport,total,net,ivaAmt,cost,hours,profit,irpf,clean,perHour:hours?clean/hours:0,apart:ivaAmt+irpf,sz,sv,km}}
-function load(){try{const c=JSON.parse(localStorage.getItem('faro-cfg')||'null');if(c&&c.svc&&c.ext)return c}catch(e){}return clone(DEF)}
-function save(){try{localStorage.setItem('faro-cfg',JSON.stringify(cfg))}catch(e){}}
-function chip(parent,text,pressed,on,sub){const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed',pressed);b.innerHTML=sub?`<span>${text}</span><small>${sub}</small>`:text;b.onclick=on;parent.appendChild(b)}
-function drawChoices(){
- $('sizes').innerHTML='';cfg.sizes.forEach((z,i)=>chip($('sizes'),z[0],S.size===i,()=>{S.size=i;drawChoices();render()}));
- $('sizeHint').textContent=S.size?`Un ${cfg.sizes[S.size][0].toLowerCase()} cuesta un ${Math.round((cfg.sizes[S.size][1]-1)*100)}% más que un compacto.`:'El compacto es el precio base.';
- $('svcs').innerHTML='';cfg.svc.forEach((v,i)=>chip($('svcs'),v[0],S.svc===i,()=>{S.svc=i;drawChoices();render()},`desde ${v[1]} €`));
- $('extras').innerHTML='';cfg.ext.forEach((x,i)=>chip($('extras'),`${x[0]} ${i===3?'':x[1]+' €'}`,!!S.ext[i],()=>{S.ext[i]=!S.ext[i];drawChoices();render()}));
- $('pickRow').hidden=!S.ext[3];$('dirty').setAttribute('aria-pressed',S.dirty);$('dirty').textContent=S.dirty?`Sí, +${Math.round(cfg.dirty*100)}%`:'No'}
+ const sv=c.svc[s.svc],sz=c.sizes[s.size],z=c.zones[s.zone];
+ const list=(s.launch&&sv.launch)?sv.launch:sv.p;
+ const sizeAdd=list*(sz[1]-1),dirtyAdd=s.dirty?(list+sizeAdd)*c.dirty:0;
+ const ext=[];c.ext.forEach((x,i)=>{if(s.ext[i])ext.push({n:x.n,p:x.pick?s.pick:x.p,cost:x.cost,h:x.h,pick:x.pick})});
+ const km=Math.max(0,s.km),pick=ext.some(x=>x.pick);
+ const zoneFee=z.far?z.p+Math.max(0,km-30)*c.over:z.p;
+ const prod=sv.cost+ext.reduce((a,x)=>a+x.cost,0);           // productos, con IVA
+ const ivaIn=c.ivaProd?prod-prod/(1+c.iva):0;                  // IVA de productos que restas en el modelo 303
+ const trips=pick?2:1,fuel=km*2*c.costKm*trips;
+ const cost=prod-ivaIn+fuel;
+ const hours=sv.h+ext.reduce((a,x)=>a+x.h,0)+km*2*c.hKm*trips;
+ // Sube el desplazamiento lo justo para dejar minH € limpios por hora (antes del descuento)
+ const base=list+sizeAdd+dirtyAdd+ext.reduce((a,x)=>a+x.p,0),minH=c.minH??15;
+ const minTotal=minH>0&&c.irpf<1?Math.ceil((1+c.iva)*(minH*hours/(1-c.irpf)+cost)):0;
+ const boost=Math.max(0,Math.ceil(minTotal-(base+zoneFee))),travel=zoneFee+boost;
+ const raw=base+travel-s.disc;
+ const total=Math.max(0,Math.round(raw));
+ const net=total/(1+c.iva),ivaOut=total-net;
+ const profit=net-cost,irpf=Math.max(0,profit)*c.irpf,clean=profit-irpf,ivaPay=ivaOut-ivaIn;
+ return{zoneFee,boost,minH,sv,sz,z,list,sizeAdd,dirtyAdd,ext,travel,raw,total,net,ivaOut,ivaIn,ivaPay,prod,fuel,cost,hours,profit,irpf,clean,apart:ivaPay+irpf,perHour:hours?clean/hours:0,km}}
+
+// Convierte los ajustes guardados por la calculadora anterior (mismos costes y horas).
+function fromV1(o){const c=clone(DEF);
+ try{o.svc.forEach((v,i)=>{if(c.svc[i]){c.svc[i].p=v[1];c.svc[i].cost=v[2];c.svc[i].h=v[3]}});
+  o.ext.forEach((x,i)=>{if(c.ext[i]){c.ext[i].p=x[1];c.ext[i].cost=x[2];c.ext[i].h=x[3]}});
+  if(o.sizes)c.sizes=o.sizes;['iva','irpf','costKm','hKm','dirty','over'].forEach(k=>{if(typeof o[k]==='number')c[k]=o[k]})}catch(e){return clone(DEF)}
+ return c}
+function load(){try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.v===2)return c;
+ const o=JSON.parse(localStorage.getItem('faro-cfg')||'null');if(o&&o.svc&&o.ext)return fromV1(o)}catch(e){}return clone(DEF)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
+function fresh(){return{svc:0,size:0,dirty:false,launch:false,ext:cfg.ext.map(()=>false),zone:0,km:cfg.zones[0].km,disc:0,pick:cfg.ext.find(x=>x.pick).p}}
+
+function chip(parent,html,pressed,on,cls){const b=document.createElement('button');b.type='button';b.className='chip'+(cls?' '+cls:'');b.setAttribute('aria-pressed',pressed);b.innerHTML=html;b.onclick=on;parent.appendChild(b)}
+function draw(){
+ const sv=cfg.svc[S.svc];
+ $('svcs').innerHTML='';cfg.svc.forEach((v,i)=>chip($('svcs'),`<span>${v.n}</span><b>${v.soon?'Próximamente':(v.launch?`${v.launch} € / ${v.p} €`:`desde ${v.p} €`)}</b><small>${v.soon?`${v.p} € de referencia · `:''}unas ${String(v.h).replace('.',',')} h</small>`,S.svc===i,()=>{S.svc=i;draw();render()},v.soon?'soon':''));
+ $('launchRow').hidden=!sv.launch;$('launch').checked=!!(S.launch&&sv.launch);
+ $('launchHint').textContent=sv.launch?(S.launch?`Precio de lanzamiento: ${sv.launch} € en vez de ${sv.p} €.`:`Precio normal: ${sv.p} €. Marca la casilla para los 10 primeros clientes.`):'';
+ $('soonNote').hidden=!sv.soon;
+ $('sizes').innerHTML='';cfg.sizes.forEach((z,i)=>chip($('sizes'),`${z[0]}<small>${i?'+'+pct(z[1]-1):'precio base'}</small>`,S.size===i,()=>{S.size=i;draw();render()}));
+ $('sizeHint').textContent='El tamaño no sale en la web: es tu suplemento interno, ya va sumado en el precio del paquete.';
+ $('dirty').checked=S.dirty;$('dirtyPct').textContent=`(+${pct(cfg.dirty)} sobre el paquete)`;
+ $('extras').innerHTML='';cfg.ext.forEach((x,i)=>chip($('extras'),`<span>${x.n}</span><small>${x.pick?'a consultar':x.p+' €'}</small>`,!!S.ext[i],()=>{S.ext[i]=!S.ext[i];draw();render()}));
+ $('pickRow').hidden=!S.ext[cfg.ext.findIndex(x=>x.pick)];
+ $('zones').innerHTML='';cfg.zones.forEach((z,i)=>chip($('zones'),`${z.n}<small>${z.far?'a consultar':z.p?'+'+z.p+' €':'incluido'}</small>`,S.zone===i,()=>{S.zone=i;S.km=z.km;$('km').value=z.km;draw();render()}));
+ const z=cfg.zones[S.zone];
+ $('zoneHint').textContent=z.far?`Fuera de la zona de la web. Se calcula ${z.p} € + ${String(cfg.over).replace('.',',')} € por cada km a partir de 30.`:(z.sub?z.sub+'.':'')}
 function drawCfg(){
- const el=$('cfg');el.innerHTML='';
- const add=(label,val,fn,step)=>{const r=document.createElement('div');r.className='row';const id='c'+el.children.length;r.innerHTML=`<label for="${id}">${label}</label><input id="${id}" type="number" inputmode="decimal" step="${step||1}" value="${val}">`;r.querySelector('input').oninput=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){fn(v);save();drawChoices();render()}};el.appendChild(r)};
- cfg.svc.forEach((v,i)=>{add(v[0]+': precio con IVA',v[1],x=>v[1]=x);add(v[0]+': coste de productos',v[2],x=>v[2]=x);add(v[0]+': horas',v[3],x=>v[3]=x,.25)});
- cfg.ext.forEach((x,i)=>{add(x[0]+': precio con IVA',x[1],v=>x[1]=v);add(x[0]+': coste',x[2],v=>x[2]=v)});
- cfg.sizes.forEach((z,i)=>{if(i)add('Multiplicador '+z[0],z[1],v=>z[1]=v,.05)});
- cfg.zones.forEach((z,i)=>add(`Suplemento hasta ${z[0]} km`,z[1],v=>z[1]=v));
- add('Euros por km a partir de la última zona',cfg.over,v=>cfg.over=v,.1);
- add('Recargo muy sucio (0,2 = 20%)',cfg.dirty,v=>cfg.dirty=v,.05);
- add('Coste por km (gasolina y desgaste)',cfg.costKm,v=>cfg.costKm=v,.05);
- add('IVA (0,21 = 21%)',cfg.iva,v=>cfg.iva=v,.01);
- add('IRPF a reservar (0,2 = 20%)',cfg.irpf,v=>cfg.irpf=v,.01)}
+ const el=$('cfg');el.innerHTML='';let n=0;
+ const h=t=>{const x=document.createElement('h3');x.textContent=t;el.appendChild(x)};
+ const add=(label,val,fn,step)=>{const r=document.createElement('div');r.className='row';const id='c'+(n++);r.innerHTML=`<label for="${id}">${label}</label><input id="${id}" type="number" inputmode="decimal" step="${step||1}" value="${val}">`;r.querySelector('input').oninput=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){fn(v);save();draw();render()}};el.appendChild(r)};
+ h('Paquetes');cfg.svc.forEach(v=>{add(v.n+': precio',v.p,x=>v.p=x);if(v.launch!=null)add(v.n+': precio de lanzamiento',v.launch,x=>v.launch=x);add(v.n+': productos (con IVA)',v.cost,x=>v.cost=x,.5);add(v.n+': horas',v.h,x=>v.h=x,.25)});
+ h('Extras');cfg.ext.forEach(x=>{add(x.n+': precio',x.p,v=>x.p=v);add(x.n+': productos (con IVA)',x.cost,v=>x.cost=v,.5);add(x.n+': horas',x.h,v=>x.h=v,.25)});
+ h('Tamaño y suciedad');cfg.sizes.forEach((z,i)=>{if(i)add('Multiplicador '+z[0]+' (1,1 = +10 %)',z[1],v=>z[1]=v,.05)});
+ add('Recargo muy sucio (0,2 = 20 %)',cfg.dirty,v=>cfg.dirty=v,.05);
+ h('Desplazamiento');cfg.zones.forEach(z=>add(z.far?'Más de 30 km: base':z.n+': suplemento',z.p,v=>z.p=v));
+ add('Más de 30 km: € por km extra',cfg.over,v=>cfg.over=v,.1);
+ add('Mínimo de € limpios por hora (sube el desplazamiento si hace falta; 0 = no subir)',cfg.minH??15,v=>cfg.minH=v);
+ add('Tu coste por km (gasolina y desgaste)',cfg.costKm,v=>cfg.costKm=v,.05);
+ add('Minutos de viaje por km (ida o vuelta)',+(cfg.hKm*60).toFixed(2),v=>cfg.hKm=v/60,.1);
+ h('Impuestos');add('IVA (0,21 = 21 %)',cfg.iva,v=>cfg.iva=v,.01);add('IRPF a reservar (0,2 = 20 %)',cfg.irpf,v=>cfg.irpf=v,.01);
+ const r=document.createElement('label');r.className='sw';r.innerHTML='<input type="checkbox" id="cIvaProd"> Restar el IVA de los productos que compras (régimen general de IVA)';el.appendChild(r);
+ const cb=r.querySelector('input');cb.checked=cfg.ivaProd;cb.onchange=()=>{cfg.ivaProd=cb.checked;save();render()}}
 function render(){
- S.km=parseFloat($('km').value)||0;S.disc=parseFloat($('disc').value)||0;S.pick=parseFloat($('pick').value)||0;
+ S.km=parseFloat($('km').value)||0;S.disc=Math.max(0,parseFloat($('disc').value)||0);S.pick=Math.max(0,parseFloat($('pick').value)||0);
  const r=calc(S,cfg);
+ $('boostHint').textContent=r.boost?`Desplazamiento subido de ${eur(r.zoneFee)} a ${eur(r.travel)} para que te queden al menos ${r.minH} € limpios por hora con la distancia y el tiempo del viaje.`:'';
  $('total').textContent=r.total.toLocaleString('es-ES');$('barTotal').textContent=r.total.toLocaleString('es-ES')+' €';
- $('barSub').textContent=`${r.sv[0]} · ${r.sz[0]}`;
- const fee=r.transport;$('zoneHint').textContent=r.km>cfg.zones[cfg.zones.length-1][0]?`Fuera de la zona habitual: desplazamiento ${eur(fee)}.`:(fee?`Suplemento de desplazamiento: ${eur(fee)}.`:'Dentro de la zona base: sin suplemento.');
- const L=[[`${r.sv[0]} (${r.sz[0].toLowerCase()}${S.dirty?', muy sucio':''})`,eur(r.base)]];
- if(r.ext)L.push(['Extras',eur(r.ext)]);if(fee)L.push(['Desplazamiento',eur(fee)]);if(S.disc)L.push(['Descuento','-'+eur(S.disc)]);
- L.push(['Redondeo',eur(r.total-(r.base+r.ext+fee-S.disc))]);
- $('lines').innerHTML=L.map(l=>`<div><dt>${l[0]}</dt><dd>${l[1]}</dd></div>`).join('');
- const M=[['Base imponible',eur(r.net)],['IVA que cobras',eur(r.ivaAmt)],['Productos y desplazamiento',eur(-r.cost)],['Beneficio antes de IRPF',eur(r.profit)],['IRPF a reservar',eur(-r.irpf)],['Beneficio limpio',eur(r.clean)],['Apartar para Hacienda (IVA + IRPF)',eur(r.apart)],['Horas del trabajo',r.hours.toFixed(1).replace('.',',')+' h'],['Beneficio limpio por hora',eur(r.perHour)]];
- $('mine').innerHTML=M.map(l=>`<div><dt>${l[0]}</dt><dd>${l[1]}</dd></div>`).join('');
- const v=$('verdict');const p=r.perHour;
+ $('barSub').textContent=`${r.sv.n} · ${r.sz[0]}`;
+ const L=[[`${r.sv.n}${S.launch&&r.sv.launch?' (lanzamiento)':''}`,eur(r.list)]];
+ if(r.sizeAdd)L.push([`Tamaño: ${low(r.sz[0])} (+${pct(r.sz[1]-1)})`,eur(r.sizeAdd)]);
+ if(r.dirtyAdd)L.push([`Muy sucio (+${pct(cfg.dirty)})`,eur(r.dirtyAdd)]);
+ r.ext.forEach(x=>L.push([x.n,eur(x.p)]));
+ L.push([`Desplazamiento (${r.z.n.toLowerCase()})`,r.travel?eur(r.travel):'incluido']);
+ if(S.disc)L.push(['Descuento','−'+eur(S.disc)]);
+ const rd=r.total-r.raw;if(Math.abs(rd)>=.005)L.push(['Redondeo',(rd<0?'−':'')+eur(Math.abs(rd))]);
+ $('lines').innerHTML=L.map(l=>`<div><dt>${l[0]}</dt><dd>${l[1]}</dd></div>`).join('')+
+  `<div class="sum"><dt>Total</dt><dd>${eur(r.total)}</dd></div><div class="sub"><dt>Base sin IVA</dt><dd>${eur(r.net)}</dd></div><div class="sub"><dt>IVA ${pct(cfg.iva)}</dt><dd>${eur(r.ivaOut)}</dd></div>`;
+ const M=[['Cobras sin IVA',eur(r.net)],['Productos'+(cfg.ivaProd?' (sin su IVA)':''),'−'+eur(r.prod-r.ivaIn)],[`Gasolina y desgaste (${r.km*2*(r.ext.some(x=>x.pick)?2:1)} km)`,'−'+eur(r.fuel)],['Beneficio antes de IRPF',eur(r.profit)],[`IRPF a reservar (${pct(cfg.irpf)})`,'−'+eur(r.irpf)],['Beneficio limpio',eur(r.clean)],
+  ['IVA a pagar a Hacienda'+(r.ivaIn?` (${eur(r.ivaOut)} cobrado − ${eur(r.ivaIn)} de productos)`:''),eur(r.ivaPay)],['Apartar para Hacienda (IVA + IRPF)',eur(r.apart)],['Horas con el viaje',r.hours.toFixed(1).replace('.',',')+' h'],['Beneficio limpio por hora',eur(r.perHour)]];
+ $('mine').innerHTML=M.map((l,i)=>`<div${i===5||i===7?' class="sum"':''}><dt>${l[0]}</dt><dd>${l[1]}</dd></div>`).join('');
+ const v=$('verdict'),p=r.perHour;
  v.className='tag '+(p>=15?'ok':p>=10?'warn':'bad');
  v.textContent=p>=15?'Buen precio: más de 15 € limpios por hora.':p>=10?'Justo: entre 10 y 15 € limpios por hora.':'Precio bajo: menos de 10 € limpios por hora. Súbelo o quita el descuento.';
- const ex=cfg.ext.filter((x,i)=>S.ext[i]).map(x=>x[0].toLowerCase());
- $('msg').value=`Hola, el presupuesto para tu ${r.sz[0].toLowerCase()} es de ${r.total} € (IVA incluido): ${r.sv[0]}${ex.length?' + '+ex.join(', '):''}${fee?', con desplazamiento incluido':''}. Si te encaja, dime qué día te viene bien y lo reservamos.`;
+ const ex=r.ext.map(x=>x.n.toLowerCase());
+ const msg=`Hola, te paso el presupuesto para tu ${low(r.sz[0])}: ${r.sv.n}${ex.length?' + '+ex.join(', '):''}${r.travel?`, desplazamiento incluido (${r.z.n.toLowerCase()})`:''}${S.disc?`, con un descuento de ${eur(S.disc).replace(',00','')}`:''}.\nTotal: ${r.total} € con IVA incluido.\nNecesito un garaje o espacio privado con punto de luz y de agua. Si te encaja, dime qué día te viene bien y lo reservamos.`;
+ if(!$('msg').dataset.edited)$('msg').value=msg;
+ $('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value);
  try{window.claude?.hot?.snapshot?.(()=>({S,km:$('km').value,disc:$('disc').value,pick:$('pick').value}))}catch(e){}}
 function start(d){
- cfg=load();S={size:0,svc:0,dirty:false,ext:[false,false,false,false],km:3,disc:0,pick:cfg.ext[3][1]};
+ cfg=load();S=fresh();
  if(d&&d.S){S=Object.assign(S,d.S);$('km').value=d.km;$('disc').value=d.disc;$('pick').value=d.pick}
- else $('pick').value=cfg.ext[3][1];
- drawChoices();drawCfg();render()}
+ else{$('pick').value=S.pick;$('km').value=S.km;$('disc').value=0}
+ draw();drawCfg();render()}
 ['km','disc','pick'].forEach(i=>$(i).addEventListener('input',render));
-$('dirty').onclick=()=>{S.dirty=!S.dirty;drawChoices();render()};
-$('reset').onclick=()=>{cfg=clone(DEF);save();$('pick').value=cfg.ext[3][1];drawChoices();drawCfg();render()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('copyNote').textContent='Mensaje copiado.'}catch(e){$('msg').removeAttribute('readonly');$('msg').select();$('copyNote').textContent='Selecciona el texto y cópialo a mano.'}};
+$('msg').addEventListener('input',()=>{$('msg').dataset.edited=1;$('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value)});
+$('launch').onchange=e=>{S.launch=e.target.checked;draw();render()};
+$('dirty').onchange=e=>{S.dirty=e.target.checked;render()};
+$('new').onclick=()=>{S=fresh();$('km').value=S.km;$('disc').value=0;$('pick').value=S.pick;delete $('msg').dataset.edited;$('copyNote').textContent='';draw();render()};
+$('reset').onclick=()=>{cfg=clone(DEF);save();$('pick').value=cfg.ext.find(x=>x.pick).p;draw();drawCfg();render()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('copyNote').textContent='Mensaje copiado.'}catch(e){$('msg').select();$('copyNote').textContent='Selecciona el texto y cópialo a mano.'}};
+
+// Autocomprobación de los cálculos (sale en la consola si algo no cuadra).
+{const c=clone(DEF),b={svc:1,size:2,dirty:false,launch:false,ext:[true,false,false,false],zone:1,km:12,disc:0,pick:25};
+ const r=calc(b,c),ok=(a,e)=>Math.abs(a-e)<.01||console.error('Calculadora: esperaba',e,'y sale',a);
+ ok(r.total,Math.round(129*1.2+30+8));ok(r.net,r.total/1.21);ok(r.net+r.ivaOut,r.total);ok(r.ivaIn,14-14/1.21);
+ ok(calc({...b,svc:0,size:0,launch:true,ext:[false,false,false,false],zone:0,km:3},c).total,59);
+ ok(calc({...b,zone:3,km:40},{...c,minH:0}).travel,15+10*.8);
+ for(const z of [0,1,2,3])for(const km of [3,30,60])if(calc({...b,svc:0,size:0,launch:true,ext:[false,false,false,false],zone:z,km},c).perHour<15)console.error('Calculadora: menos de 15 €/h en zona',z,km);ok(calc({...b,disc:1000},c).total,0)}
+
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
 </script>
 </body>
 </html>
