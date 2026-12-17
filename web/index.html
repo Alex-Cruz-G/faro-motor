@@ -88,8 +88,9 @@ img{display:block;max-width:100%}
 /* comparison */
 .head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-md) var(--gap-columns);align-items:end;margin-bottom:var(--space-2xl)}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:2px solid var(--color-rule-ink)}
-.cmp>article{display:flex;flex-direction:column;gap:var(--space-lg);padding:var(--space-xl) var(--gap-columns) 0 0}
-.cmp>article+article{padding-left:var(--gap-columns);border-left:1px solid var(--color-rule-ink)}
+.cmp{grid-template-rows:repeat(5,auto);row-gap:var(--space-lg)}
+.cmp>article{display:grid;grid-row:span 5;grid-template-rows:subgrid;align-items:start;padding:var(--space-xl) var(--gap-columns) 0 0}
+.cmp>article+article{padding:var(--space-xl) 0 0 var(--gap-columns);border-left:1px solid var(--color-rule-ink)}
 .cmp .ph{aspect-ratio:3/2}
 .cmp .top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-md);flex-wrap:wrap}
 .cmp ul{display:flex;flex-direction:column}
@@ -177,8 +178,8 @@ footer .credits{margin-top:var(--space-md);font-size:var(--text-sm);color:var(--
 <p class="big">Soy Alejandro, y FARO MOTOR nace de mi pasión por los coches y de las ganas de hacer bien cada trabajo.</p>
 <div class="more"><p>Voy a tu casa, te cuento qué voy a hacer antes de empezar y cuido tu coche como si fuera el mío, sin prisas y con atención a cada detalle.</p><p>Para mí, un buen resultado es solo una parte: también lo son el trato, la puntualidad y que te quedes tranquilo dejándome tu coche.</p></div></div></div></section>
 
-<section id="zona" class="w sec split"><div class="col"><h2>Zona de servicio</h2><p class="muted">Torrejón de Ardoz y hasta unos 30 km. Fuera de Torrejón, el desplazamiento depende de la distancia y te lo confirmamos con el precio antes de reservar, sin sorpresas.</p><p class="muted">Necesitamos un garaje o espacio privado con punto de luz y de agua. Si no lo tienes, recogemos el coche y te lo devolvemos limpio (a consultar).</p></div>
-<dl class="rows"><div><dt>Torrejón de Ardoz</dt><dd>Desplazamiento incluido</dd></div><div><dt>Alcalá de Henares, San Fernando de Henares, Coslada, Paracuellos de Jarama, Daganzo de Arriba, Loeches y Ajalvir</dt><dd>Según distancia</dd></div><div><dt>Otros municipios hasta 30 km</dt><dd>Según distancia</dd></div></dl></section>
+<section id="zona" class="w sec split"><div class="col"><h2>Zona de servicio</h2><p class="muted">Vamos a tu casa en Torrejón de Ardoz y en todo el Corredor del Henares, hasta unos 30 km: Alcalá de Henares, San Fernando de Henares, Coslada, Paracuellos de Jarama, Daganzo de Arriba, Loeches, Ajalvir y alrededores.</p><p class="muted">Necesitamos un garaje o espacio privado con punto de luz y de agua. Si no lo tienes, recogemos el coche y te lo devolvemos limpio (a consultar).</p></div>
+<dl class="rows"><div><dt>En Torrejón de Ardoz</dt><dd>Desplazamiento incluido</dd></div><div><dt>Resto de la zona, hasta 30 km<br><span class="small">Te confirmamos el desplazamiento junto al precio, antes de reservar. Sin sorpresas.</span></dt><dd>Según distancia</dd></div></dl></section>
 
 <section id="dudas" class="w sec split" style="padding-top:0"><div class="col"><h2>¿Tienes dudas?</h2><p class="muted">Toca una pregunta y te respondemos.</p></div><div class="col">
 <div class="chips"><button type="button" class="chip" aria-pressed="true" onClick="">¿Vais a mi casa?</button><button type="button" class="chip" aria-pressed="false" onClick="">¿Qué necesitáis en mi domicilio?</button><button type="button" class="chip" aria-pressed="false" onClick="">¿El precio es cerrado?</button><button type="button" class="chip" aria-pressed="false" onClick="">¿Quitáis todas las manchas?</button><button type="button" class="chip" aria-pressed="false" onClick="">¿Y si llueve?</button><button type="button" class="chip" aria-pressed="false" onClick="">¿Cuánto dura cada servicio?</button></div>
