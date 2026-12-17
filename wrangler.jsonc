@@ -2,6 +2,8 @@
 {
   "name": "wandering-cake-1e34",
   "compatibility_date": "2026-12-01",
+  // Necesario para las vistas previas de cada PR (npx wrangler preview).
+  "previews": {},
   "assets": {
     "directory": "./web",
     "not_found_handling": "404-page"
