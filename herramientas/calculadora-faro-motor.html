@@ -37,7 +37,7 @@ label{font-weight:500}
 .sw input{width:22px;height:22px;accent-color:var(--acc);margin:0;flex:none}
 input[type=number]{font:500 1rem var(--sans);width:110px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);text-align:right}
 .hint{color:var(--ink2);font-size:.85rem;margin:0}
-.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.9rem;margin:0}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.9rem;margin:0;white-space:pre-line}
 .big{font:500 clamp(2.8rem,8vw,3.6rem)/1 var(--serif);font-variant-numeric:tabular-nums}
 .big small{font-size:1rem;font-family:var(--sans);color:var(--ink2)}
 dl{margin:0;display:grid;gap:6px}dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px;font-variant-numeric:tabular-nums}dt{color:var(--ink2)}dd{margin:0;font-weight:500;white-space:nowrap}
@@ -55,7 +55,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:14px;p
 summary{cursor:pointer;font-weight:600;min-height:32px}
 [hidden]{display:none!important}
 @media (min-width:880px){.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}.res{position:sticky;top:16px}.bar{display:none}.wrap{padding-bottom:32px}}
-.cfg{display:grid;gap:8px;margin-top:12px}.cfg .row{border-bottom:1px solid var(--line);padding-bottom:8px}.cfg h3{font:600 .85rem var(--sans);color:var(--ink2);margin:12px 0 0}
+.cfg{display:grid;gap:8px;margin-top:12px}.cfg .row{border-bottom:1px solid var(--line);padding-bottom:8px}.ask h3{font:600 .85rem var(--sans);color:var(--ink2);margin:6px 0 0}.ask{display:grid;gap:8px}.cfg h3{font:600 .85rem var(--sans);color:var(--ink2);margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -68,6 +68,10 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 <p class="hint" id="launchHint"></p><p class="note" id="soonNote" hidden>Premium sale en la web como «Próximamente». Úsalo solo para hacer cuentas, todavía no lo ofrezcas.</p></section>
 <section><h2><i>2</i>Coche</h2><div class="chips" id="sizes"></div><p class="hint" id="sizeHint"></p>
 <label class="sw"><input type="checkbox" id="dirty"> Muy sucio, pelos de mascota o manchas fuertes <span class="hint" id="dirtyPct"></span></label></section>
+<section class="ask"><h2><i>✓</i>Antes de confirmar</h2><p class="hint">Marca lo que te ha contestado el cliente en Cal.com. Cambia el mensaje del presupuesto y te dice qué productos usar.</p>
+<h3>Estado del coche</h3><div class="chips" id="stChips"></div><p class="note" id="stNote"></p>
+<h3>Tratamientos especiales</h3><div class="chips" id="trChips"></div><p class="note" id="trNote"></p>
+<h3>Sitio de trabajo</h3><div class="chips" id="siteChips"></div><p class="note" id="siteNote"></p></section>
 <section><h2><i>3</i>Extras</h2><div class="cards" id="extras"></div>
 <div class="row" id="pickRow" hidden><label for="pick">Precio de recogida y entrega (en la web pone «a consultar»)</label><input id="pick" type="number" inputmode="decimal" min="0" step="1"></div></section>
 <section><h2><i>4</i>Zona</h2><div class="chips" id="zones"></div><p class="hint" id="zoneHint"></p><p class="note" id="boostHint"></p>
@@ -102,6 +106,29 @@ const eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDi
 const pct=x=>Math.round(x*100)+' %',low=t=>/^[A-ZÁÉÍÓÚ]+$/.test(t)?t:t.toLowerCase();
 let cfg,S;
 
+// Preguntas de reserva (Cal.com) y productos según tratamiento (de las guías de trabajo).
+const ST=['Pelos de animal','Manchas','Barro','Olores','Hace mucho que no se limpia'];
+const TR=[['Cerámico','solo pH neutro: Gentle Snow Foam también en el cubo (50 ml en 10 L) en vez de Autoshampoo; nada de Green Star en la pintura; pregunta antes de usar Hydro Foam Sealant.'],
+ ['PPF','igual que cerámico (pH neutro, Gentle Snow Foam en el cubo, sin Green Star en la pintura, pregunta antes del sellante) y no apuntes la lanza a los bordes de la lámina.'],
+ ['Pintura mate','pH neutro y sin Green Star en la pintura; nada de Hydro Foam Sealant ni Finish Spray.'],
+ ['Frenos cerámicos','sin cepillo en los discos y la lanza lejos de ellos; Magic Wheel Cleaner solo en la llanta.']];
+const SITE=['Punto de luz','Punto de agua','Sombra o garaje'],SITE_MSG=['un punto de luz','un punto de agua','un sitio a la sombra o un garaje'];
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+// Mensaje para el cliente. integral = total si se hiciera como Integral (para Mantenimiento muy sucio).
+function msgFor(S,r,integral){
+ const ex=r.ext.map(x=>x.n.toLowerCase()),L=[];
+ L.push(`Hola, te paso el presupuesto para tu ${low(r.sz[0])}: ${r.sv.n}${ex.length?' + '+ex.join(', '):''}${r.travel?`, desplazamiento incluido (${r.z.n.toLowerCase()})`:''}${S.disc?`, con un descuento de ${eur(S.disc).replace(',00','')}`:''}.`);
+ L.push(`Total: ${r.total} € con IVA incluido.`);
+ const st=ST.filter((_,i)=>S.st[i]).map(t=>t.toLowerCase());
+ if(r.sv.launch!=null&&S.dirty)L.push(`Como me comentas que el coche tiene ${st.length?list(st):'bastante suciedad'}, el precio ya lleva el plus de suciedad. Si lo prefieres, lo hacemos como Integral (interior y exterior a fondo, con tapicería) por ${integral} €.`);
+ else if(st.length)L.push(`Tengo en cuenta lo que me comentas (${list(st)}).`);
+ const tr=TR.filter((_,i)=>S.tr[i]).map(t=>t[0].toLowerCase());
+ if(tr.length)L.push(`Como tu coche tiene ${list(tr)}, usaré productos adecuados para no dañarlo.`);
+ const miss=SITE_MSG.filter((_,i)=>!S.site[i]);
+ L.push(miss.length?`Para trabajar en tu casa, confírmame que habrá ${list(miss)}.`:'Perfecto, con el punto de luz, el de agua y el sitio que me comentas podemos trabajar ahí.');
+ L.push('Si te encaja, te confirmo el día y la hora.');
+ return L.join('\n')}
+
 // Cálculo puro: también lo usa la autocomprobación de abajo.
 function calc(s,c){
  const sv=c.svc[s.svc],sz=c.sizes[s.size],z=c.zones[s.zone];
@@ -134,7 +161,7 @@ function fromV1(o){const c=clone(DEF);
 function load(){try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.v===2)return c;
  const o=JSON.parse(localStorage.getItem('faro-cfg')||'null');if(o&&o.svc&&o.ext)return fromV1(o)}catch(e){}return clone(DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
-function fresh(){return{svc:0,size:0,dirty:false,launch:false,ext:cfg.ext.map(()=>false),zone:0,km:cfg.zones[0].km,disc:0,pick:cfg.ext.find(x=>x.pick).p}}
+function fresh(){return{svc:0,size:0,dirty:false,launch:false,ext:cfg.ext.map(()=>false),zone:0,km:cfg.zones[0].km,disc:0,pick:cfg.ext.find(x=>x.pick).p,st:ST.map(()=>false),tr:TR.map(()=>false),site:SITE.map(()=>false)}}
 
 function chip(parent,html,pressed,on,cls){const b=document.createElement('button');b.type='button';b.className='chip'+(cls?' '+cls:'');b.setAttribute('aria-pressed',pressed);b.innerHTML=html;b.onclick=on;parent.appendChild(b)}
 function draw(){
@@ -149,6 +176,9 @@ function draw(){
  $('extras').innerHTML='';cfg.ext.forEach((x,i)=>chip($('extras'),`<span>${x.n}</span><small>${x.pick?'a consultar':x.p+' €'}</small>`,!!S.ext[i],()=>{S.ext[i]=!S.ext[i];draw();render()}));
  $('pickRow').hidden=!S.ext[cfg.ext.findIndex(x=>x.pick)];
  $('zones').innerHTML='';cfg.zones.forEach((z,i)=>chip($('zones'),`${z.n}<small>${z.far?'a consultar':z.p?'+'+z.p+' €':'incluido'}</small>`,S.zone===i,()=>{S.zone=i;S.km=z.km;$('km').value=z.km;draw();render()}));
+ $('stChips').innerHTML='';ST.forEach((t,i)=>chip($('stChips'),t,!!S.st[i],()=>{S.st[i]=!S.st[i];draw();render()}));
+ $('trChips').innerHTML='';TR.forEach((t,i)=>chip($('trChips'),t[0],!!S.tr[i],()=>{S.tr[i]=!S.tr[i];draw();render()}));
+ $('siteChips').innerHTML='';SITE.forEach((t,i)=>chip($('siteChips'),t,!!S.site[i],()=>{S.site[i]=!S.site[i];draw();render()}));
  const z=cfg.zones[S.zone];
  $('zoneHint').textContent=z.far?`Fuera de la zona de la web. Se calcula ${z.p} € + ${String(cfg.over).replace('.',',')} € por cada km a partir de 30.`:(z.sub?z.sub+'.':'')}
 function drawCfg(){
@@ -188,8 +218,14 @@ function render(){
  const v=$('verdict'),p=r.perHour;
  v.className='tag '+(p>=15?'ok':p>=10?'warn':'bad');
  v.textContent=p>=15?'Buen precio: más de 15 € limpios por hora.':p>=10?'Justo: entre 10 y 15 € limpios por hora.':'Precio bajo: menos de 10 € limpios por hora. Súbelo o quita el descuento.';
- const ex=r.ext.map(x=>x.n.toLowerCase());
- const msg=`Hola, te paso el presupuesto para tu ${low(r.sz[0])}: ${r.sv.n}${ex.length?' + '+ex.join(', '):''}${r.travel?`, desplazamiento incluido (${r.z.n.toLowerCase()})`:''}${S.disc?`, con un descuento de ${eur(S.disc).replace(',00','')}`:''}.\nTotal: ${r.total} € con IVA incluido.\nNecesito un garaje o espacio privado con punto de luz y de agua. Si te encaja, dime qué día te viene bien y lo reservamos.`;
+ const anySt=S.st.some(Boolean),mant=r.sv.launch!=null;
+ $('stNote').textContent=mant&&anySt&&!S.dirty?'Mantenimiento con el coche sucio: marca «Muy sucio» para aplicar el plus, o cámbialo a Integral.':(mant&&S.dirty?`El mensaje ofrece también hacerlo como Integral.`:'');
+ $('trNote').textContent=TR.filter((_,i)=>S.tr[i]).map(t=>`${t[0]}: ${t[1]}`).join('\n');
+ const miss=SITE.filter((_,i)=>!S.site[i]);
+ $('siteNote').textContent=miss.length?`Falta confirmar: ${list(miss.map(t=>t.toLowerCase()))}. ${S.site[0]&&S.site[1]?'':'Sin luz o agua, ofrece recogida y entrega.'}`:'';
+ const integral=calc({...S,svc:cfg.svc.findIndex(v=>v.n==='Integral'),launch:false,dirty:false},cfg).total;
+ const msg=msgFor(S,r,integral);
+
  if(!$('msg').dataset.edited)$('msg').value=msg;
  $('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value);
  try{window.claude?.hot?.snapshot?.(()=>({S,km:$('km').value,disc:$('disc').value,pick:$('pick').value}))}catch(e){}}
@@ -212,7 +248,12 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').val
  ok(r.total,Math.round(129*1.2+30+8));ok(r.net,r.total/1.21);ok(r.net+r.ivaOut,r.total);ok(r.ivaIn,16-16/1.21);
  ok(calc({...b,svc:0,size:0,launch:true,ext:[false,false,false,false],zone:0,km:3},{...c,minH:0}).total,59);
  ok(calc({...b,zone:3,km:40},{...c,minH:0}).travel,15+10*.8);
- for(const z of [0,1,2,3])for(const km of [3,30,60])if(calc({...b,svc:0,size:0,launch:true,ext:[false,false,false,false],zone:z,km},c).perHour<15)console.error('Calculadora: menos de 15 €/h en zona',z,km);ok(calc({...b,disc:1000},c).total,0)}
+ for(const z of [0,1,2,3])for(const km of [3,30,60])if(calc({...b,svc:0,size:0,launch:true,ext:[false,false,false,false],zone:z,km},c).perHour<15)console.error('Calculadora: menos de 15 €/h en zona',z,km);ok(calc({...b,disc:1000},c).total,0);
+ const m0={...b,svc:0,size:0,ext:[false,false,false,false],zone:0,km:3,dirty:true,st:[true,false,false,false,false],tr:[true,false,false,false],site:[true,true,false]};
+ const msg0=msgFor(m0,calc(m0,c),150);
+ ['plus de suciedad','Integral','150 €','pelos de animal','cerámico','a la sombra o un garaje'].forEach(t=>msg0.includes(t)||console.error('Calculadora: falta en el mensaje',t));
+ const m1={...m0,dirty:false,st:[false,false,false,false,false],tr:[false,false,false,false],site:[true,true,true]};
+ const msg1=msgFor(m1,calc(m1,c),150);if(/plus|Integral|confírmame/.test(msg1))console.error('Calculadora: mensaje de más',msg1)}
 
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
