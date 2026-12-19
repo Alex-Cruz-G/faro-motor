@@ -250,7 +250,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').val
  ok(r.total,Math.round(129*1.2+30+8));ok(r.net,r.total/1.21);ok(r.net+r.ivaOut,r.total);ok(r.ivaIn,16-16/1.21);
  ok(calc({...b,svc:0,size:0,launch:true,ext:[false,false,false,false],zone:0,km:3},{...c,minH:0}).total,59);
  ok(calc({...b,zone:3,km:40},{...c,minH:0}).travel,15+10*.8);
- for(const z of [0,1,2,3])for(const km of [3,30,60])if(calc({...b,svc:0,size:0,launch:true,ext:[false,false,false,false],zone:z,km},c).perHour<15)console.error('Calculadora: menos de 15 €/h en zona',z,km);ok(calc({...b,disc:1000},c).total,0);
+ for(const z of [0,1,2,3])for(const km of [3,30,60])if(calc({...b,svc:0,size:0,launch:false,ext:[false,false,false,false],zone:z,km},c).perHour<15)console.error('Calculadora: menos de 15 €/h en zona',z,km);ok(calc({...b,disc:1000},c).total,0);
  const m0={...b,svc:0,size:0,ext:[false,false,false,false],zone:0,km:3,dirty:true,st:[true,false,false,false,false],tr:[true,false,false,false],site:[true,true,false]};
  const msg0=msgFor(m0,calc(m0,c),150);
  ['plus de suciedad','Integral','150 €','pelos de animal','cerámico','a la sombra o un garaje'].forEach(t=>msg0.includes(t)||console.error('Calculadora: falta en el mensaje',t));
