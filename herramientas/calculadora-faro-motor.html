@@ -145,7 +145,9 @@ function calc(s,c){
  // Sube el desplazamiento lo justo para dejar minH € limpios por hora (antes del descuento)
  const base=list+sizeAdd+dirtyAdd+ext.reduce((a,x)=>a+x.p,0),minH=c.minH??15;
  const minTotal=minH>0&&c.irpf<1?Math.ceil((1+c.iva)*(minH*hours/(1-c.irpf)+cost)):0;
- const boost=Math.max(0,Math.ceil(minTotal-(base+zoneFee))),travel=zoneFee+boost;
+ // El mínimo se calcula como si fuera un coche normal a precio normal: así tamaño, suciedad y lanzamiento se notan también lejos.
+ const stdBase=sv.p+ext.reduce((a,x)=>a+x.p,0);
+ const boost=Math.max(0,Math.ceil(minTotal-(stdBase+zoneFee))),travel=zoneFee+boost;
  const raw=base+travel-s.disc;
  const total=Math.max(0,Math.round(raw));
  const net=total/(1+c.iva),ivaOut=total-net;
