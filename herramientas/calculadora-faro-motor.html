@@ -133,7 +133,7 @@ function msgFor(S,r,integral){
 function calc(s,c){
  const sv=c.svc[s.svc],sz=c.sizes[s.size],z=c.zones[s.zone];
  const list=(s.launch&&sv.launch)?sv.launch:sv.p;
- const sizeAdd=list*(sz[1]-1),dirtyAdd=s.dirty?(list+sizeAdd)*c.dirty:0;
+ const sizeAdd=list*(sz[1]-1),dirtyAdd=s.dirty&&s.svc===0?(list+sizeAdd)*c.dirty:0; // el plus de suciedad solo va en Mantenimiento: Integral ya es limpieza a fondo
  const ext=[];c.ext.forEach((x,i)=>{if(s.ext[i])ext.push({n:x.n,p:x.pick?s.pick:x.p,cost:x.cost,h:x.h,pick:x.pick})});
  const km=Math.max(0,s.km),pick=ext.some(x=>x.pick);
  const zoneFee=z.far?z.p+Math.max(0,km-30)*c.over:z.p;
