@@ -228,6 +228,11 @@ footer .credits{margin-top:var(--space-md);font-size:var(--text-sm);color:var(--
 <label class="o"><input type="radio" name="sz" value="g"><b>Grande</b><small>SUV o monovolumen</small></label>
 <label class="o"><input type="radio" name="sz" value="f"><b>Furgoneta</b><small>Precio a consultar</small></label></div></fieldset>
 <div class="g"><label class="lab" for="modelo">Marca y modelo</label><input type="text" id="modelo" name="modelo" required maxlength="60" placeholder="Seat León"></div>
+<fieldset class="g"><legend>¿Lleva algún tratamiento o acabado especial?</legend><div class="opts three">
+<label class="o"><input type="radio" name="trat" value="No" required><b>No</b></label>
+<label class="o"><input type="radio" name="trat" value="Sí" required><b>Sí</b></label>
+<label class="o"><input type="radio" name="trat" value="No lo sé" required><b>No lo sé</b></label></div>
+<p class="hint">Cerámico, lámina protectora (PPF), pintura mate o frenos cerámicos. Así llevamos los productos adecuados.</p></fieldset>
 <fieldset class="g"><legend>Servicio</legend><div class="opts">
 <label class="o"><input type="radio" name="pk" value="m" checked><b>Mantenimiento</b></label>
 <label class="o"><input type="radio" name="pk" value="i"><b>Integral</b></label></div></fieldset>
@@ -260,7 +265,7 @@ footer .credits{margin-top:var(--space-md);font-size:var(--text-sm);color:var(--
 <div class="g"><label class="lab" for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" required maxlength="80" autocomplete="name"></div>
 <div class="g"><label class="lab" for="tel">Teléfono</label><input type="tel" id="tel" name="tel" required pattern="\s*(\+|00)?[0-9](\s?[0-9]){8,14}\s*" autocomplete="tel"></div>
 <div class="g"><label class="lab" for="email">Correo</label><input type="email" id="email" name="email" required maxlength="120" autocomplete="email"></div>
-<div class="g"><label class="lab" for="notas">¿Algo que debamos saber? <em>(opcional)</em></label><textarea id="notas" name="notas" rows="3" maxlength="500" aria-describedby="nh"></textarea><p class="hint" id="nh">Por ejemplo, si lleva cerámico, lámina protectora, pintura mate o frenos cerámicos.</p></div>
+<div class="g"><label class="lab" for="notas">¿Algo que debamos saber? <em>(opcional)</em></label><textarea id="notas" name="notas" rows="3" maxlength="500" aria-describedby="nh"></textarea><p class="hint" id="nh"></p></div>
 <label class="ok g"><input type="checkbox" id="acepto" required><span>Acepto las <a href="/condiciones" target="_blank">condiciones</a> y he leído la <a href="/privacidad" target="_blank">política de privacidad</a>.</span></label>
 </div>
 
@@ -343,8 +348,10 @@ function pinta(){const t=precio(),m=v('pk')==='m',e=ex(),eur=t===null?'A confirm
   m?`Este precio es para un coche con el uso normal del día a día. Si al verlo necesita una limpieza más a fondo, te lo contamos antes de empezar y lo hacemos como Integral, por ${precio('i')} € en total.`:'Precio cerrado, con todo incluido.';
  const mu=municipio(v('dir'));$('dir').setCustomValidity(mu?'':'Falta el municipio');
  $('mh').textContent=!mu?'Calle, número y municipio.':mu==='otro'?'Este municipio está fuera de nuestra zona habitual: te confirmamos el precio.':'Municipio: '+mu;
+ $('nh').textContent=v('trat')==='Sí'?'Dinos qué tratamiento lleva el coche.':'Por ejemplo, cómo encontrar el garaje.';
  $('modelo').setCustomValidity(v('modelo')?'':'Falta el modelo');$('nombre').setCustomValidity(v('nombre')?'':'Falta el nombre');
  const r=[['Coche',[NOM[paso>1?g:v('sz')],v('modelo')].filter(Boolean).join(', ')],['Servicio',NOM[v('pk')]]];
+ if(v('trat'))r.push(['Tratamiento',v('trat')]);
  if(e.length)r.push(['Extras',e.map(k=>NOM[k]).join(', ')]);
  if(v('dir'))r.push(['Dónde',v('dir')]);
  if(v('gar'))r.push(['Trabajo',v('gar')==='si'?'En tu casa':'Recogida y entrega']);
@@ -361,7 +368,7 @@ const falla=html=>{$('err').innerHTML=html;$('err').hidden=false};
 // si las quitas de Cal.com o dejan de ser obligatorias, dejan de mandarse solas.
 function respuestas(campos){const i=modeloVisto(v('modelo')),tam=['Compacto','Berlina','SUV','Monovolumen','Furgoneta'][i?i[1]:{t:0,g:2,f:4}[v('sz')]],e=ex().map(k=>NOM[k]),r={};
  for(const c of campos){const l=c.label||'',o=c.options||[],op=re=>o.find(x=>re.test(x));if(c.isDefault||c.type==='unknown')continue;
-  const x=/tipo de coche/i.test(l)?op(new RegExp('^'+tam,'i')):/modelo/i.test(l)?v('modelo'):/enchufe|grifo/i.test(l)?op(v('gar')==='si'?/^s[ií]/i:/^no\b(?! lo)/i):
+  const x=/tipo de coche/i.test(l)?op(new RegExp('^'+tam,'i')):/modelo/i.test(l)?v('modelo'):/cer[aá]mico/i.test(l)?op({'Sí':/^s[ií]/i,'No':/^no$/i,'No lo sé':/no lo s/i}[v('trat')]):/enchufe|grifo/i.test(l)?op(v('gar')==='si'?/^s[ií]/i:/^no\b(?! lo)/i):
    /extras/i.test(l)?o.filter(x=>e.some(k=>x.toLowerCase().startsWith(k))):/deba saber/i.test(l)?v('notas'):/privacidad/i.test(l)?true:c.required?op(/no lo s/i)||op(/^no/i):undefined;
   if(x===undefined&&c.required)throw new Error('Campo de Cal.com sin respuesta: '+l);if(x!==undefined&&x!==''&&!(Array.isArray(x)&&!x.length))r[c.slug]=x}
  return r}
@@ -376,7 +383,7 @@ async function reserva(){const t=precio(),tel=v('tel').replace(/\s/g,'').replace
 f.addEventListener('input',e=>{if(e.target.name==='dia')horas();$('err').hidden=true;pinta()});
 f.addEventListener('submit',async e=>{e.preventDefault();if(enviando)return;
  const mal=[...pasos[paso].querySelectorAll('input,textarea')].find(x=>!x.checkValidity());
- if(mal||paso===2&&!v('hora')){const q={hora:'Elige una hora.',dia:'Elige un día.',gar:'Dinos si tienes garaje o espacio privado con luz y agua.',modelo:'Escribe la marca y el modelo.',dir:'Escribe la calle, el número y, al final, el municipio.',nombre:'Escribe tu nombre.',tel:'Revisa el teléfono: faltan cifras o hay algún símbolo.',email:'Revisa el correo.'};
+ if(mal||paso===2&&!v('hora')){const q={hora:'Elige una hora.',dia:'Elige un día.',trat:'Dinos si lleva algún tratamiento. Si no estás seguro, marca «No lo sé».',gar:'Dinos si tienes garaje o espacio privado con luz y agua.',modelo:'Escribe la marca y el modelo.',dir:'Escribe la calle, el número y, al final, el municipio.',nombre:'Escribe tu nombre.',tel:'Revisa el teléfono: faltan cifras o hay algún símbolo.',email:'Revisa el correo.'};
   falla(mal?q[mal.name]||'Marca la casilla para aceptar las condiciones.':'Elige un día y una hora.');mal?.focus();return}
  if(paso<3)return ve(paso+1);
  const t=precio(),cuando=`${dia(v('dia'),{weekday:'long',day:'numeric',month:'long'})} a las ${v('hora').slice(11,16)}`;
