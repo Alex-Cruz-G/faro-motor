@@ -3,11 +3,12 @@
 .pf{padding-block:var(--space-2xl) var(--section-gap);min-height:60vh}.pf h1{font-size:clamp(2.4rem,3vw + 1rem,4rem);max-width:16ch}.pf h2{font-size:clamp(1.7rem,1.6vw + 1rem,2.3rem)}
 .pf form{max-width:26rem;display:grid;gap:var(--space-md);margin-top:var(--space-xl)}.pf form p{margin:0}
 .pf label.lab{font-weight:500}
-.pf input[type=email],.pf input[type=text]{width:100%;min-height:52px;padding:0 var(--space-md);border:1px solid var(--color-muted);border-radius:0;background:var(--color-paper);color:var(--color-ink);font:inherit;font-size:1.0625rem}
+.pf input[type=email],.pf input[type=password],.pf input[type=text]{width:100%;min-height:52px;padding:0 var(--space-md);border:1px solid var(--color-muted);border-radius:0;background:var(--color-paper);color:var(--color-ink);font:inherit;font-size:1.0625rem}
 .pf #codigo{font-size:1.6rem;letter-spacing:.3em;font-variant-numeric:tabular-nums}
 .pf input:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 .av{padding:var(--space-md);border-left:3px solid var(--color-accent-2);background:var(--color-paper-2)}
 #entra .lead{margin-top:var(--space-md)}
+.ver{display:flex;align-items:center;gap:var(--space-sm);min-height:44px;cursor:pointer}.pf .ver input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--color-accent-2)}
 .cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--space-md)}
 .dos{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-2xl) var(--gap-columns);align-items:start;margin-top:var(--space-2xl)}
 /* La tarjeta: siempre oscura, como la impresa */
@@ -34,9 +35,9 @@
 
 <main class="w pf">
 <p id="carga" class="muted" role="status">Cargando tu perfil…</p>
-<section id="entra" hidden><h1>Mi perfil</h1><p class="lead">Mira tus citas, cámbialas o cancélalas, y sigue los sellos de tu tarjeta. Entras con un código que te mandamos al correo, sin contraseña.</p>
-<form id="f1"><label class="lab" for="email">Correo con el que reservaste</label><input type="email" id="email" required maxlength="120" autocomplete="email"><button class="btn">Mandarme el código</button></form>
-<form id="f2" hidden><p id="mandado"></p><label class="lab" for="codigo">Código de 6 cifras</label><input type="text" id="codigo" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"><button class="btn">Entrar</button><p class="small">¿No te llega? Mira en correo no deseado. Solo lo mandamos si hay alguna cita con ese correo.</p><button type="button" class="btn btn--quiet" id="otro">Usar otro correo o pedir otro código</button></form>
+<section id="entra" hidden><h1>Mi perfil</h1><p class="lead">Mira tus citas, cámbialas o cancélalas, y sigue los sellos de tu tarjeta. Entras con tu correo y tu contraseña.</p>
+<form id="f1"><label class="lab" for="email">Correo con el que reservaste</label><input type="email" id="email" required maxlength="120" autocomplete="username"><label class="lab" for="clave">Contraseña</label><input type="password" id="clave" required maxlength="100" autocomplete="current-password"><label class="ver"><input type="checkbox" data-ver="clave"> Ver la contraseña</label><button class="btn">Entrar</button><p class="small">¿Es tu primera vez o la has olvidado? Escribe tu correo arriba y te mandamos un código para crearla.</p><button type="button" class="btn btn--quiet" id="crear">Crear mi contraseña</button></form>
+<form id="f2" hidden><p id="mandado"></p><input type="email" id="de" autocomplete="username" readonly hidden><label class="lab" for="codigo">Código de 6 cifras</label><input type="text" id="codigo" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"><label class="lab" for="nueva">Elige tu contraseña</label><input type="password" id="nueva" required minlength="8" maxlength="100" autocomplete="new-password" aria-describedby="regla"><p class="small" id="regla">8 caracteres o más.</p><label class="ver"><input type="checkbox" data-ver="nueva"> Ver la contraseña</label><button class="btn">Guardar y entrar</button><p class="small">¿No te llega el código? Mira en correo no deseado. Solo lo mandamos si hay alguna cita con ese correo.</p><button type="button" class="btn btn--quiet" id="otro">Volver</button></form>
 <noscript><p class="av">Para entrar necesitas JavaScript. También puedes escribirnos a <a href="mailto:faromotorcontact@gmail.com">faromotorcontact@gmail.com</a>.</p></noscript></section>
 <section id="dentro" hidden><div class="cab"><h1 id="hola" tabindex="-1"></h1><button class="btn btn--quiet" id="salir">Cerrar sesión</button></div>
 <div class="dos"><div><h2>Tu próxima cita</h2><ul class="ct" id="prox"></ul><div id="hist" hidden style="margin-top:var(--space-2xl)"><h2>Anteriores</h2><ul class="ct ant" id="ant"></ul></div></div>
@@ -92,10 +93,18 @@ async function cambia(c,z,boton){const d=e('div',null,'cam'),m=e('p','Buscando h
  f.append(grupo('Día','dia',dias.map(([k,x])=>[k,fecha(x[0].start,{weekday:'short',day:'numeric',month:'short'})])),hs,q);d.append(f);f.querySelector('input').focus();
  f.oninput=ev=>{if(ev.target.name==='dia')hs.replaceChildren(grupo('Hora','hora',dias.find(x=>x[0]===ev.target.value)[1].map(x=>[x.start,fecha(x.start,{hour:'2-digit',minute:'2-digit'})])));si.disabled=!new FormData(f).get('hora')};
  f.onsubmit=ev=>{ev.preventDefault();const inicio=new FormData(f).get('hora');ocupado(si,'Guardando…',async()=>{const x=await pide('cambiar',{uid:c.uid,inicio});if(!await fin(x,'Cita cambiada: '+cuando(inicio)+'.')&&x.error==='hueco')cambia(c,z,boton).then(()=>avisa(ERR.hueco))})}}
-$('f1').onsubmit=ev=>{ev.preventDefault();avisa();ocupado(ev.submitter||$('f1').lastElementChild,'Enviando…',async()=>{const d=await pide('codigo',{email:$('email').value.trim()});if(d.http!==204)return fallo(d.http);
- $('f1').hidden=true;$('f2').hidden=false;$('mandado').textContent=`Si hay citas con ${$('email').value.trim()}, te llega un código en un minuto. Caduca en 10.`;$('codigo').value='';$('codigo').focus()})};
-$('f2').onsubmit=ev=>{ev.preventDefault();avisa();ocupado($('f2').querySelector('.btn'),'Entrando…',async()=>{const d=await pide('entrar',{email:$('email').value.trim(),codigo:$('codigo').value});
- if(d.http===204){$('f2').hidden=true;$('f1').hidden=false;await carga();$('hola').focus({preventScroll:true})}else if(d.http===401)avisa('El código no es correcto o ha caducado. Revísalo o pide otro.');else fallo(d.http)})};
+const correo=()=>$('email').value.trim().toLowerCase();
+// La contraseña no sale del navegador: se manda su huella
+const huella=async x=>{const c=new TextEncoder(),k=await crypto.subtle.importKey('raw',c.encode(x.normalize('NFC')),'PBKDF2',false,['deriveBits']);
+ return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:c.encode('faromotor.es '+correo()),iterations:600000},k,256))].map(b=>b.toString(16).padStart(2,'0')).join('')};
+const entrado=async()=>{for(const i of['clave','nueva','codigo'])$(i).value='';$('f2').hidden=true;$('f1').hidden=false;await carga();$('hola').focus({preventScroll:true})};
+document.querySelectorAll('[data-ver]').forEach(c=>c.onchange=()=>$(c.dataset.ver).type=c.checked?'text':'password');
+$('f1').onsubmit=ev=>{ev.preventDefault();avisa();ocupado($('f1').querySelector('.btn'),'Entrando…',async()=>{const d=await pide('entrar',{email:correo(),clave:await huella($('clave').value)});
+ if(d.http===204)await entrado();else if(d.http===401)avisa('El correo o la contraseña no son correctos. Si es tu primera vez, pulsa «Crear mi contraseña».');else fallo(d.http)})};
+$('crear').onclick=()=>{avisa();if(!$('email').reportValidity())return;ocupado($('crear'),'Enviando el código…',async()=>{const d=await pide('codigo',{email:correo()});if(d.http!==204)return fallo(d.http);
+ $('f1').hidden=true;$('f2').hidden=false;$('de').value=correo();$('mandado').textContent=`Si hay citas con ${correo()}, te llega un código en un minuto. Caduca en 10.`;$('codigo').value='';$('codigo').focus()})};
+$('f2').onsubmit=ev=>{ev.preventDefault();avisa();ocupado($('f2').querySelector('.btn'),'Guardando…',async()=>{const d=await pide('crear',{email:correo(),codigo:$('codigo').value,clave:await huella($('nueva').value)});
+ if(d.http===204)await entrado();else if(d.http===401)avisa('El código no es correcto o ha caducado. Revísalo o vuelve y pide otro.');else fallo(d.http)})};
 $('otro').onclick=()=>{avisa();$('f2').hidden=true;$('f1').hidden=false;$('email').focus()};
 $('salir').onclick=async()=>{await pide('salir');puerta()};
 carga();

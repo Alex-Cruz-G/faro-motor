@@ -23,7 +23,8 @@ export class Visitas extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS visitas(id TEXT PRIMARY KEY, dia TEXT NOT NULL, fuente TEXT, movil INT, vistas INT, clics TEXT, paso INT, servicio TEXT, municipio TEXT);
-      CREATE INDEX IF NOT EXISTS por_dia ON visitas(dia)`);
+      CREATE INDEX IF NOT EXISTS por_dia ON visitas(dia);
+      CREATE TABLE IF NOT EXISTS claves(quien TEXT PRIMARY KEY, clave TEXT NOT NULL, desde INT NOT NULL)`);
   }
   guarda(v) {
     const dia = hoy(), [ya] = this.sql.exec('SELECT clics FROM visitas WHERE id=?', v.id).toArray(), nueva = !ya;
@@ -37,13 +38,16 @@ export class Visitas extends DurableObject {
       v.id, dia, v.fuente, v.movil, v.vistas, v.clics, v.paso, v.servicio, v.municipio);
   }
   // Frena a quien prueba correos o códigos sin parar. Solo en memoria: no se guarda ninguna IP.
-  frena(ip) {
+  frena(ip) { // ip, o el correo con el que se intenta entrar
     const ahora = Date.now(), f = this.intentos ??= new Map();
     if (f.size > 5000) f.clear();
     const l = (f.get(ip) || []).filter(t => ahora - t < 6e5);
     f.set(ip, [...l, ahora]);
     return l.length >= 20;
   }
+  // Contraseñas de «Mi perfil» (instancia «perfiles»): ni el correo ni la contraseña se guardan, solo sus huellas.
+  clave(quien) { return this.sql.exec('SELECT clave, desde FROM claves WHERE quien=?', quien).toArray()[0] || null; }
+  ponClave(quien, clave) { this.sql.exec('INSERT OR REPLACE INTO claves VALUES(?,?,?)', quien, clave, Date.now()); }
   lista() {
     return this.sql.exec(`SELECT CAST(julianday(?1)-julianday(dia) AS INT) d, fuente f, movil m, vistas s, clics c, paso p, servicio k, municipio u
       FROM visitas WHERE dia > date(?1, '-182 days')`, hoy()).toArray().map(v => ({ ...v, c: JSON.parse(v.c) }));
@@ -59,6 +63,8 @@ const iguales = (a, b) => a.length === b.length && crypto.subtle.timingSafeEqual
 const di = (status, headers) => new Response(null, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 
 // «Mi perfil»: aquí se comprueba quién es el cliente; las citas y los sellos los da el script de Google (Codigo.gs).
+// La contraseña no llega nunca: el navegador manda su huella (PBKDF2, 600.000 vueltas) y aquí se guarda otra huella hecha con CLAVE_PERFIL.
+// Si se cambia CLAVE_PERFIL, cada cliente tiene que crear su contraseña otra vez.
 // Necesita dos secretos en Cloudflare: CLAVE_PERFIL (20 letras o más, igual que en el script) y SCRIPT_URL (la URL /exec).
 const DIAS_SESION = 30;
 async function script(env, cuerpo) {
@@ -79,22 +85,32 @@ async function perfil(req, env, ctx, accion) {
     try { d = JSON.parse(t) || {}; } catch { return di(400); }
   }
   try {
-    if (accion === 'codigo' || accion === 'entrar') {
+    const perfiles = env.VISITAS.getByName('perfiles'), firma = x => llave(env.CLAVE_PERFIL, x);
+    if (accion === 'codigo' || accion === 'entrar' || accion === 'crear') {
       const email = texto(d.email, 120).toLowerCase();
       if (!/^[^\s@|]+@[^\s@|]+\.[^\s@|]+$/.test(email)) return di(400);
-      if (await env.VISITAS.getByName('freno').frena(req.headers.get('CF-Connecting-IP') || '')) return di(429);
+      const freno = env.VISITAS.getByName('freno');
+      if (await freno.frena(req.headers.get('CF-Connecting-IP') || '') || (accion === 'entrar' && await freno.frena('correo ' + email))) return di(429);
       if (accion === 'codigo') {
         // Se contesta igual y al momento, exista o no: así nadie averigua quién es cliente
         ctx.waitUntil(script(env, { accion, email }).catch(e => console.error('perfil codigo', e.message)));
         return di(204);
       }
-      if (!/^\d{6}$/.test(d.codigo) || !(await script(env, { accion, email, codigo: d.codigo })).ok) return di(401);
+      if (!/^[0-9a-f]{64}$/.test(d.clave)) return di(400);
+      const quien = await firma('correo ' + email), huella = await firma(`clave ${email} ${d.clave}`);
+      if (accion === 'crear') {
+        if (!/^\d{6}$/.test(d.codigo) || !(await script(env, { accion: 'entrar', email, codigo: d.codigo })).ok) return di(401);
+        await perfiles.ponClave(quien, huella);
+      } else if (!iguales((await perfiles.clave(quien))?.clave || '', huella)) return di(401);
       const datos = `${btoa(String.fromCharCode(...enc.encode(email))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')}.${Date.now() + DIAS_SESION * 864e5}`;
-      return di(204, galleta(`${datos}.${await llave(env.CLAVE_PERFIL, 'sesion ' + datos)}`, DIAS_SESION * 86400));
+      return di(204, galleta(`${datos}.${await firma('sesion ' + datos)}`, DIAS_SESION * 86400));
     }
     const [, datos, quien, hasta, sello] = /(?:^|; )perfil=(([\w-]+)\.(\d+))\.([0-9a-f]{64})/.exec(req.headers.get('Cookie') || '') || [];
-    if (!datos || +hasta < Date.now() || !iguales(sello, await llave(env.CLAVE_PERFIL, 'sesion ' + datos))) return di(401);
+    if (!datos || +hasta < Date.now() || !iguales(sello, await firma('sesion ' + datos))) return di(401);
     const email = new TextDecoder().decode(Uint8Array.from(atob(quien.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+    // Al cambiar la contraseña se cierran las sesiones que hubiera abiertas
+    const suya = await perfiles.clave(await firma('correo ' + email));
+    if (!suya || +hasta - DIAS_SESION * 864e5 < suya.desde) return di(401);
     const x = await script(env, { accion, email, uid: texto(d.uid, 100), inicio: texto(d.inicio, 40) });
     return Response.json(x, { status: x.error ? 409 : 200, headers: { 'Cache-Control': 'no-store' } });
   } catch (e) { console.error('perfil', accion, e.message); return di(502); }
@@ -107,7 +123,7 @@ export default {
     if (url.pathname === '/google0d7835f2cc8d0539.html') return new Response('google-site-verification: google0d7835f2cc8d0539.html', { headers: { 'Content-Type': 'text/html' } });
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (post && req.headers.get('Origin') !== url.origin) return di(403);
-    const accion = /^\/api\/perfil\/(codigo|entrar|ver|cancelar|cambiar|salir)$/.exec(url.pathname)?.[1];
+    const accion = /^\/api\/perfil\/(codigo|entrar|crear|ver|cancelar|cambiar|salir)$/.exec(url.pathname)?.[1];
     if (accion && post !== (accion === 'ver')) return perfil(req, env, ctx, accion);
     const buena = (env.CLAVE_PANEL || '').length >= 12 ? await llave(env.CLAVE_PANEL) : null;
     const cookie = /(?:^|; )panel=([0-9a-f]{64})/.exec(req.headers.get('Cookie') || '')?.[1] || '';

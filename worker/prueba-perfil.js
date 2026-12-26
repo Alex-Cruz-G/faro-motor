@@ -15,22 +15,29 @@ const abre=async(o)=>{const c=await b.newContext(o),p=await c.newPage();p.setDef
  await p.goto(U+'/perfil');return p};
 const foto=async(p,n)=>{if(fotos){await p.waitForTimeout(250);await p.screenshot({path:`${fotos}/${n}.png`,fullPage:true})}};
 const p=await abre({viewport:{width:1280,height:900}});await p.waitForSelector('#f1:visible');await foto(p,'1-entrar');
-const entra=async p=>{await p.fill('#email','Ana@x.es');await p.click('#f1 .btn');await p.fill('#codigo','123456');await p.click('#f2 .btn');await p.waitForSelector('#dentro:not([hidden])')};
+const entra=async p=>{await p.fill('#email','Ana@x.es');await p.fill('#clave','limpio-2027');await p.click('#f1 .btn');await p.waitForSelector('#dentro:not([hidden])')};
 // sin sesión, con una sesión inventada o desde otra web: fuera
 const api=(a,o={})=>fetch(U+'/api/perfil/'+a,{...o,headers:{Origin:U,...o.headers}}).then(r=>r.status);
 A.equal(await api('ver'),401);A.equal(await api('ver',{headers:{Cookie:`perfil=YW5hQHguZXM.${Date.now()+1e9}.${'a'.repeat(64)}`}}),401);
 A.equal(await api('cancelar',{method:'POST',body:'{"uid":"c1"}'}),401);A.equal(await api('codigo',{method:'POST',body:'{"email":"ana@x.es"}',headers:{Origin:'https://malo.es'}}),403);A.equal(await api('codigo',{method:'POST',body:'{"email":"x"}'}),400);
-await p.fill('#email','ana@x.es');await p.click('#f1 .btn');await p.fill('#codigo','000000');await p.click('#f2 .btn');await p.waitForSelector('#aviso:not([hidden])');A.match(await p.textContent('#aviso'),/no es correcto/);await foto(p,'2-codigo');
+// sin contraseña creada no entra; se crea con el código; el código malo no vale
+const aviso=re=>p.waitForFunction(r=>new RegExp(r).test(document.getElementById('aviso').textContent),re);
+await p.fill('#email','ana@x.es');await p.fill('#clave','limpio-2027');await p.click('#f1 .btn');await aviso('no son correctos');
+await p.click('#crear');await p.fill('#codigo','000000');await p.fill('#nueva','limpio-2027');await p.click('#f2 .btn');await aviso('no es correcto');await foto(p,'2-codigo');
 await p.fill('#codigo','123456');await p.click('#f2 .btn');await p.waitForSelector('#dentro:not([hidden])');
 A.equal(await p.textContent('#hola'),'Hola, Ana');A.equal(await p.locator('.sl .si').count(),5);A.equal(await p.locator('.sl .res').count(),1);A.equal(await p.locator('#ant li').count(),2);await foto(p,'3-perfil');
-const k=(await p.context().cookies()).find(c=>c.name==='perfil');A(k.httpOnly&&k.secure&&k.sameSite==='Strict');
+const k=(await p.context().cookies()).find(c=>c.name==='perfil');A(k.httpOnly&&k.secure&&k.sameSite==='Strict');A(!JSON.stringify(pedidos).includes('limpio'));
 await p.click('text=Cambiar día u hora');await p.locator('[name=dia]').nth(1).check({force:true});await p.locator('[name=hora]').nth(2).check({force:true});await foto(p,'4-cambiar');
 await p.click('text=Guardar el cambio');await p.waitForFunction(()=>/Cita cambiada/.test(document.getElementById('aviso').textContent));A.equal(citas[0].inicio,en(8,15));A.equal(pedidos.at(-2).email,'ana@x.es');
 await p.click('text=Cancelar cita');await p.click('text=Sí, cancelar');await p.waitForFunction(()=>/Cita cancelada/.test(document.getElementById('aviso').textContent));A.equal(await p.locator('.sl .res').count(),0);
 await p.reload();await p.waitForSelector('#dentro:not([hidden])');await p.click('#salir');await p.waitForSelector('#entra:not([hidden])');await p.reload();await p.waitForSelector('#f1:visible');
 nuevo();const m=await abre(devices['iPhone 13']);await entra(m);A(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await foto(m,'5-movil');
 const o=await abre({viewport:{width:1280,height:900},colorScheme:'dark'});await entra(o);await foto(o,'6-oscuro');
+// contraseña mala, fuera; al cambiarla se cierran las otras sesiones y la vieja ya no vale
+const n=await abre({});await n.fill('#email','ana@x.es');await n.fill('#clave','otra-cosa-1');await n.click('#f1 .btn');await n.waitForSelector('#aviso:not([hidden])');A(await n.isHidden('#dentro'));
+await n.click('#crear');await n.fill('#codigo','123456');await n.fill('#nueva','nueva-clave-9');await n.click('#f2 .btn');await n.waitForSelector('#dentro:not([hidden])');await o.reload();await o.waitForSelector('#f1:visible');
+await o.fill('#email','ana@x.es');await o.fill('#clave','limpio-2027');await o.click('#f1 .btn');await o.waitForSelector('#aviso:not([hidden])');A(await o.isHidden('#dentro'));
 // el correo no lo decide el navegador, y a los 20 intentos se frena
-await m.evaluate(()=>fetch('/api/perfil/cancelar',{method:'POST',body:JSON.stringify({uid:'c1',email:'otro@x.es'})}));A.equal(pedidos.at(-1).email,'ana@x.es');
-let s;for(let i=0;i<25;i++)s=await api('entrar',{method:'POST',body:'{"email":"ana@x.es","codigo":"111111"}'});A.equal(s,429);
+await n.evaluate(()=>fetch('/api/perfil/cancelar',{method:'POST',body:JSON.stringify({uid:'c1',email:'otro@x.es'})}));A.equal(pedidos.at(-1).email,'ana@x.es');
+let s;for(let i=0;i<25;i++)s=await api('entrar',{method:'POST',body:JSON.stringify({email:'ana@x.es',clave:'0'.repeat(64)})});A.equal(s,429);
 A.deepEqual(err,[]);console.log('Todo bien');await b.close();process.exit()})().catch(e=>{console.error(e);process.exit(1)});
