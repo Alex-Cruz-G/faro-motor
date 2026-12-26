@@ -162,14 +162,14 @@ footer .credits{margin-top:var(--space-md);font-size:var(--text-sm);color:var(--
 .rsv dl div{display:flex;justify-content:space-between;gap:var(--space-lg);padding:10px 0;border-bottom:1px solid var(--hero-rule)}.rsv dt{color:var(--hero-muted)}.rsv dd{text-align:right;overflow-wrap:anywhere}
 @media (max-width:899px){.rsv{grid-template-columns:minmax(0,1fr)}.rsv aside{position:static}}
 @media (max-width:479px){.opts.three{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:479px){.hd .bar{column-gap:var(--space-sm);padding-inline:var(--space-sm)}.hd .btn{padding-inline:var(--space-md)}.hd nav{flex-wrap:wrap;gap:0 6px;font-size:.75rem}}
+@media (max-width:479px){.hd .bar{column-gap:var(--space-sm);padding-inline:var(--space-sm)}.hd .btn{padding-inline:var(--space-md)}.hd nav{flex-wrap:wrap;gap:0 6px;font-size:.75rem}.hd nav a[href$="#dudas"]{display:none}}
 .emp{list-style:none;padding:0;margin:var(--space-lg) 0;display:grid;gap:8px}.emp li:before{content:"✓";color:var(--color-accent-2);margin-right:10px}
 .first .row .btn:not(.btn--quiet){background:var(--brand-gold);color:var(--hero-ground);border-color:var(--brand-gold)}.first .row .btn:not(.btn--quiet):hover{background:oklch(80% .08 85)}
 .eyebrow--band{color:oklch(45% .085 75)}@media (prefers-color-scheme:dark){.eyebrow--band{color:var(--brand-gold)}}
 </style>
 
 <header class="hd"><div class="bar"><a class="brand" href="/"><svg width="28" height="28" viewBox="0 0 48 48" role="img" aria-label="Símbolo Faro Motor"><path class="m1" d="M8 6H22L16 42H8Z"/><path class="m2" d="M26 6H42L40 16H24Z"/><path class="m3" d="M23 21H35L33.5 30H21.5Z"/></svg><span>FARO MOTOR</span></a>
-<nav aria-label="Secciones"><a href="#servicios">Servicios</a><a href="#proceso">Cómo trabajamos</a><a href="#empresas">Empresas</a><a href="#zona">Zona</a><a href="#dudas">Dudas</a></nav><a class="btn" href="#presupuesto">Pedir cita</a></div></header>
+<nav aria-label="Secciones"><a href="#servicios">Servicios</a><a href="#proceso">Cómo trabajamos</a><a href="#empresas">Empresas</a><a href="#zona">Zona</a><a href="#dudas">Dudas</a><a href="/perfil">Mi perfil</a></nav><a class="btn" href="#presupuesto">Pedir cita</a></div></header>
 
 <main>
 <section class="first"><div class="ph cover" data-slot="hero" data-alt="Coche deportivo blanco aparcado"><picture><source media="(min-width:900px) and (min-aspect-ratio:5/4)" srcset="fotos/portada-ancha-1280.webp 1280w, fotos/portada-ancha-1920.webp 1920w" sizes="100vw"><img src="fotos/portada-960.webp" srcset="fotos/portada-640.webp 640w, fotos/portada-960.webp 960w" sizes="100vw" alt="Coche deportivo blanco aparcado" fetchpriority="high"></picture></div><div class="w inner"><div class="hero"><div class="copy"><h1><span class="kick">Limpieza de coches a domicilio en Torrejón de Ardoz</span>Tu coche, cuidado en tu puerta.</h1>
@@ -412,7 +412,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(enviando)return;
  enviando=true;enviado=false;f.inert=true;pinta();
  try{await reserva();
   $('dt').textContent=t===null?'Solicitud recibida':'Cita reservada';
-  $('dp').textContent=t===null?`Te guardamos el ${cuando}. Te escribimos con el precio y, si te encaja, la cita queda confirmada.`:`Te esperamos el ${cuando}. En unos minutos te llega un correo con el precio y los datos de tu cita. Si no lo ves, mira en la carpeta de spam.`;
+  $('dp').textContent=t===null?`Te guardamos el ${cuando}. Te escribimos con el precio y, si te encaja, la cita queda confirmada.`:`Te esperamos el ${cuando}. En unos minutos te llega un correo con el precio y los datos de tu cita. Si no lo ves, mira en la carpeta de spam. Puedes cambiarla o cancelarla en «Mi perfil».`;
   f.hidden=true;$('done').hidden=false;$('done').scrollIntoView({block:'start'});$('dt').focus({preventScroll:true})}
  catch(err){console.error(err);const h=v('hora');f.inert=false;previa={};ve(2);await carga;
   // Sin respuesta clara del servidor la cita puede haberse guardado: no se le pide repetir a ciegas
