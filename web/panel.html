@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Visitas de Faro Motor</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Caslon;font-display:swap;src:url(fonts/libre-caslon-display-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Hanken;font-weight:400;font-display:swap;src:url(fonts/hanken-grotesk-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Hanken;font-weight:500;font-display:swap;src:url(fonts/hanken-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Hanken;font-weight:600;font-display:swap;src:url(fonts/hanken-grotesk-latin-600-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#f5f0e7,#14110c);--ink:light-dark(#1c1612,#f0ebe2);--mut:light-dark(#5b514a,#b0a79c);--rule:light-dark(#d8cfc0,#3a342b);--bar:light-dark(#916719,#c2a56e);--soft:light-dark(#e6dccb,#2b251c);
+--hb:#15100c;--hi:#f6f1e8;--hm:#cfc6b9;--hr:#443c33;--gold:#c2a56e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Hanken,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
+h1,h2{font-family:Caslon,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,52px)}h2{font-size:clamp(26px,2.6vw,34px)}
+p{margin:0}.m{color:var(--mut)}
+.top{background:var(--hb);color:var(--hi);padding-block:20px 48px}.top .m{color:var(--hm)}
+.nav{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:clamp(28px,4vw,48px)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600}.brand svg{fill:var(--gold)}
+.per{display:flex;border:1px solid var(--hr);border-radius:8px;padding:3px}
+.per button{font:500 15px Hanken,system-ui,sans-serif;color:var(--hm);background:none;border:0;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}.per button:hover{color:var(--hi)}.per [aria-pressed=true]{background:var(--gold);color:var(--hb)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(24px,5vw,72px);align-items:end}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:28px 0 0;border-top:1px solid var(--hr)}
+.kpi div{padding:14px 12px 0 0}.kpi dt{color:var(--hm);font-size:15px;line-height:1.3;min-height:2.6em;display:flex;align-items:end}.kpi dd{margin:0}.kpi .n{font-size:clamp(30px,3.4vw,42px);font-weight:600;line-height:1.2}.kpi .d{font-size:14px;color:var(--hm);line-height:1.35}
+.ch{position:relative;height:250px;margin-top:10px;padding-left:30px}.ch i{position:absolute;left:30px;right:0;border-top:1px solid var(--hr)}.ch i b{position:absolute;right:calc(100% + 8px);top:-10px;font:400 13px Hanken,sans-serif;color:var(--hm);font-variant-numeric:tabular-nums}
+.cols{position:relative;display:flex;height:100%}.cols span{flex:1;display:flex;align-items:end;justify-content:center;height:100%}.cols span::before{content:"";width:calc(100% - 2px);max-width:24px;height:var(--h);background:var(--gold);border-radius:4px 4px 0 0}.cols span:hover::before,.cols .on::before{background:var(--hi)}
+.xs{display:flex;justify-content:space-between;padding-left:30px;font-size:13px;color:var(--hm);margin-top:6px}
+.tip{position:absolute;top:-6px;background:var(--hi);color:#1c1612;border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.35;pointer-events:none;white-space:nowrap;z-index:2}
+.in{max-width:420px;margin:12vh auto;display:grid;gap:14px;padding-inline:20px}.in input,.in button{font:500 17px Hanken,system-ui,sans-serif;min-height:48px;border-radius:8px;border:1px solid var(--mut);padding:0 14px;background:none;color:inherit}.in button{background:var(--ink);color:var(--bg);cursor:pointer}[hidden]{display:none!important}
+section{padding-block:clamp(40px,5vw,64px);border-bottom:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px clamp(32px,6vw,88px)}
+.hd{display:grid;gap:8px;margin-bottom:22px;max-width:62ch}
+.r{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.2em;gap:4px 14px;align-items:center;padding-block:7px}
+.r .b{height:16px;border-radius:0 4px 4px 0;background:var(--bar);width:max(var(--p),2px)}.r .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.r.x{grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.2em 4.6em}.r.h{font-size:14px;color:var(--mut);padding-block:0 4px}.r.h span{text-align:right}.r.h span:first-child{text-align:left}
+.f .r{grid-template-columns:minmax(0,17em) minmax(0,1fr) 3.4em;padding-block:0}.f .b{height:24px}
+.lose{margin-left:286px;font-size:15px;color:var(--mut);padding:5px 0 9px}.lose.w1{color:var(--ink);font-weight:600}
+.note{margin-top:22px;background:var(--soft);padding:18px 22px;border-radius:8px;max-width:75ch}.note b{font-weight:600}
+h3{font-size:17px;font-weight:600;margin:0 0 6px}
+details{border-top:1px solid var(--rule);max-width:80ch}details:last-child{border-bottom:1px solid var(--rule)}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:500}summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mut)}[open]>summary::after{content:"−"}details>:last-child{padding-bottom:18px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:6px 0;border-bottom:1px solid var(--rule);font-weight:400}th{color:var(--mut)}th:first-child,td:first-child{text-align:left}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}.ch{height:190px}}
+@media(max-width:600px){.r,.f .r{grid-template-columns:minmax(0,1fr) 3.4em}.r>:first-child{grid-column:1}.r .b{grid-row:2;grid-column:1/-1;height:12px}.f .b{height:16px}.r .v{grid-column:auto}.r.x{grid-template-columns:minmax(0,1fr) 3.6em 4.6em}.r.h .g{display:none}.lose{margin-left:0;padding:6px 0 14px}.per{width:100%}.per button{flex:1;padding:0 6px}}
+</style></head><body>
+<form class="in" id="in" hidden><h1>Visitas de Faro Motor</h1><label for="clave">Contraseña del panel</label><input id="clave" type="password" autocomplete="current-password" required><button>Entrar</button><p id="mal" role="alert"></p></form>
+<div id="pan" hidden><header class="top"><div class="w">
+<div class="nav"><div class="brand"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 6H22L16 42H8Z"/><path d="M26 6H42L40 16H24Z"/><path d="M23 21H35L33.5 30H21.5Z"/></svg>Visitas de faromotor.es</div>
+<div class="per" role="group" aria-label="Periodo"><button type="button" id="p7" data-n="7">7 días</button><button type="button" id="p28" data-n="28">4 semanas</button><button type="button" id="p91" data-n="91">3 meses</button></div></div>
+<div class="hero"><div><h1 id="tit" aria-live="polite"></h1><dl class="kpi" id="kpi"></dl></div>
+<div><p class="m" id="cht"></p><div class="ch" id="ch"></div><div class="xs" id="xs" aria-hidden="true"></div></div></div>
+</div></header>
+<main class="w">
+<section class="f"><div class="hd"><h2>Hasta dónde llegan en la reserva</h2><p class="m">Cada barra es la gente que llega a ese paso. Debajo, cuántos se van antes del siguiente.</p></div><div id="emb"></div><p class="note" id="cons"></p></section>
+<section class="two"><div><div class="hd"><h2>De dónde vienen</h2><p class="m">Qué te trae visitas y qué te trae reservas.</p></div><div id="fue"></div></div>
+<div><div class="hd"><h2>Dónde hacen clic</h2><p class="m">Los botones y preguntas más pulsados.</p></div><div id="cli"></div></div></section>
+<section class="two"><div><div class="hd"><h2>Qué partes ven</h2><p class="m">De cada 100 visitas, cuántas se paran a ver cada parte de la página.</p></div><div id="sec"></div></div>
+<div><div class="hd"><h2>Qué piden en la calculadora</h2><p class="m">De los que llegan a ver su precio.</p></div><h3>Servicio</h3><div id="ser"></div><h3 style="margin-top:22px">Municipio del coche</h3><div id="mun"></div></div></section>
+<section><div class="hd"><h2>Para entender los números</h2></div>
+<details><summary>¿Qué es una visita?</summary><p>Cada vez que alguien abre la web. Si la misma persona entra hoy y mañana, son dos visitas. No se guarda quién es, así que no se puede saber cuántas personas distintas hay.</p></details>
+<details><summary>¿Cómo se sabe de dónde vienen?</summary><p>El navegador dice desde qué página llegan. Si alguien escribe la dirección a mano o la abre desde WhatsApp, normalmente no lo dice y sale como «Directo». El QR del flyer abre la web en la calculadora, y por eso se cuenta aparte.</p></details>
+<details><summary>¿Entran desde el móvil?</summary><p id="mov"></p></details>
+<details><summary>Ver las visitas en una tabla</summary><div><table><thead><tr><th>Fecha</th><th>Visitas</th><th>Reservas</th></tr></thead><tbody id="tab"></tbody></table></div></details>
+</section></main></div>
+<script>
+{
+// Una visita = {d: días atrás, f: fuente, m: móvil, s: partes vistas (un bit por parte), c: clics, p: paso (0-5), k: servicio, u: municipio}
+const PASOS=['Entran en la web','Llegan a la calculadora','Ponen su coche','Ven su precio','Eligen día y hora','Reservan'];
+const CONSEJO=['','Ven la calculadora y no la empiezan. Prueba a preguntar menos cosas en el primer paso.','Se van al pedirles la dirección. Prueba a explicar para qué hace falta.','Ven el precio y no eligen hora. Puede ser el precio o que no haya huecos que les vengan bien.','Eligen hora y se van al pedirles sus datos. Prueba a pedir solo lo imprescindible.'];
+const SEC=['Portada','Paquetes y precios','Extras','Cómo trabajamos','Empresas','Sobre nosotros','Zona de servicio','Dudas','Calculadora'];
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),num=n=>n.toLocaleString('es-ES');
+const pl=(n,a,b)=>`${num(n)} ${n===1?a:b}`;
+let V=[];
+const cuenta=(l,k)=>{const o={};l.forEach(v=>[].concat(v[k]??[]).forEach(x=>o[x]=(o[x]||0)+1));return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+const filas=(l,max,suf='')=>l.map(([a,n,e])=>`<div class="r${e===undefined?'':' x'}"><span>${esc(a)}</span><div class="b" style="--p:${n/(max||1)*100}%"></div><span class="v">${num(n)}${suf}</span>${e===undefined?'':`<span class="v">${num(e)}</span>`}</div>`).join('')||'<p class="m">Aún no hay datos en este periodo.</p>';
+const fecha=(d,o={day:'numeric',month:'short'})=>{const x=new Date();x.setDate(x.getDate()-d);return x.toLocaleDateString('es-ES',o)};
+function pinta(n){
+ document.querySelectorAll('.per button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));
+ const A=V.filter(v=>v.d<n),B=V.filter(v=>v.d>=n&&v.d<2*n),lleg=(l,p)=>l.filter(v=>v.p>=p).length,T=A.length,R=lleg(A,5),antes={7:'los 7 días anteriores',28:'las 4 semanas anteriores',91:'los 3 meses anteriores'}[n];
+ $('tit').textContent=T?`De ${pl(T,'visita','visitas')}, ${R?pl(R,'acabó en reserva','acabaron en reserva').replace(/^1 /,'una '):'ninguna acabó en reserva'}`:'Todavía no hay visitas';
+ $('kpi').innerHTML=[['Visitas',0],['Ven su precio',3],['Reservas',5]].map(([t,p])=>{const a=lleg(A,p),x=a-lleg(B,p);return `<div><dt>${t}</dt><dd><div class="n">${num(a)}</div><div class="d">${!B.length?'Aún no hay periodo anterior':`${x?`${num(Math.abs(x))} ${x>0?'más':'menos'}`:'Igual'} que en ${antes}`}</div></dd></div>`}).join('');
+ // columnas: por día, o por semana en 3 meses
+ const g=n>28?7:1,D=[];for(let i=n/g-1;i>=0;i--){const l=A.filter(v=>Math.floor(v.d/g)===i);D.push({t:g>1?`${fecha(i*7+6)} a ${fecha(i*7)}`:fecha(i,{weekday:'short',day:'numeric',month:'short'}),v:l.length,r:lleg(l,5)})}
+ const mx=Math.max(4,...D.map(x=>x.v)),st=[1,2,5,10,20,50,100,200,500,1000,2000,5000].find(s=>mx/s<=4)||1e4,top=Math.ceil(mx/st)*st;
+ $('cht').textContent=g>1?'Visitas por semana':'Visitas por día';
+ let h='';for(let y=0;y<=top;y+=st)h+=`<i style="bottom:${y/top*100}%"><b>${num(y)}</b></i>`;
+ $('ch').innerHTML=h+`<div class="cols" role="img" aria-label="Gráfico de visitas. Los datos están en la tabla del final.">${D.map(x=>`<span style="--h:${x.v/top*100}%"></span>`).join('')}</div><div class="tip" hidden></div>`;
+ const tip=$('ch').lastChild,cols=$('ch').querySelector('.cols');
+ [...cols.children].forEach((c,i)=>c.onpointerenter=()=>{cols.querySelector('.on')?.classList.remove('on');c.classList.add('on');tip.innerHTML=`<b>${esc(D[i].t)}</b><br>${pl(D[i].v,'visita','visitas')}, ${pl(D[i].r,'reserva','reservas')}`;tip.hidden=false;const W=$('ch').clientWidth;tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,30+c.offsetLeft+c.offsetWidth/2-tip.offsetWidth/2))+'px'});
+ $('ch').onpointerleave=()=>{tip.hidden=true;cols.querySelector('.on')?.classList.remove('on')};
+ $('xs').innerHTML=[D[0],D[D.length>>1],D[D.length-1]].map((x,i)=>`<span>${i===2?(g>1?'Esta semana':'Hoy'):esc(x.t)}</span>`).join('');
+ $('tab').innerHTML=[...D].reverse().map(x=>`<tr><td>${esc(x.t)}</td><td>${num(x.v)}</td><td>${num(x.r)}</td></tr>`).join('');
+ // embudo; la mayor pérdida se busca dentro de la reserva, porque irse antes es lo normal
+ const E=PASOS.map((_,i)=>lleg(A,i)),pierde=E.map((x,i)=>i<5?x-E[i+1]:0),peor=pierde.indexOf(Math.max(...pierde.slice(1)),1);
+ $('emb').innerHTML=E.map((x,i)=>`<div class="r"><span>${PASOS[i]}</span><div class="b" style="--p:${x/(T||1)*100}%"></div><span class="v">${num(x)}</span></div>${i<5?`<p class="lose${E[1]>=30&&i===peor&&pierde[i]?' w1':''}">${pierde[i]?`${pl(pierde[i],'se va','se van')} aquí${E[1]>=30&&i===peor?', la mayor pérdida de la reserva':''}`:'No se va nadie'}</p>`:''}`).join('');
+ $('cons').innerHTML=E[1]<30?'Todavía hay pocas visitas para sacar conclusiones. Con unas 30 personas en la calculadora te diré dónde mirar primero.':`<b>Dónde mirar primero.</b> ${CONSEJO[peor]||''}`;
+ const F=cuenta(A,'f');$('fue').innerHTML='<div class="r x h"><span>Origen</span><span class="g"></span><span>Visitas</span><span>Reservas</span></div>'+filas(F.map(([a,x])=>[a,x,A.filter(v=>v.f===a&&v.p===5).length]),F[0]?.[1]);
+ const C=cuenta(A,'c').slice(0,8);$('cli').innerHTML=filas(C,C[0]?.[1]);
+ $('sec').innerHTML=T?filas(SEC.map((s,i)=>[s,Math.round(A.filter(v=>v.s>>i&1).length/T*100)]),100):filas([]);
+ const S=cuenta(A.filter(v=>v.p>2),'k'),M=cuenta(A,'u'),z=lleg(A,3);$('ser').innerHTML=filas(S,z);$('mun').innerHTML=filas(M,z);
+ $('mov').textContent=T?`Sí: ${Math.round(A.filter(v=>v.m).length/T*100)} de cada 100 visitas de este periodo son desde el móvil. El resto, desde ordenador o tableta.`:'Aún no hay datos.';
+}
+document.querySelectorAll('.per button').forEach(b=>b.onclick=()=>pinta(+b.dataset.n));
+async function abre(){const r=await fetch('/api/panel').catch(()=>null);
+ $('in').hidden=!!r?.ok;$('pan').hidden=!r?.ok;
+ if(r?.ok){V=await r.json();return pinta(28)}
+ $('mal').textContent=r?.status===401?'':r?.status===503?'Falta guardar la contraseña CLAVE_PANEL en Cloudflare (12 caracteres o más).':'No se han podido cargar los datos. Prueba otra vez en un rato.'}
+$('in').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/entrar',{method:'POST',body:$('clave').value}).catch(()=>null);
+ if(r?.status===401){$('mal').textContent='La contraseña no es correcta.';return}abre()};
+abre();
+}
+</script></body></html>
