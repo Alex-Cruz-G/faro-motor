@@ -53,6 +53,8 @@ const di = (status, headers) => new Response(null, { status, headers: { 'Cache-C
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), post = req.method === 'POST';
+    // Verificación de Search Console: va aquí y no en web/ porque Cloudflare redirige los .html y Google necesita respuesta directa
+    if (url.pathname === '/google0d7835f2cc8d0539.html') return new Response('google-site-verification: google0d7835f2cc8d0539.html', { headers: { 'Content-Type': 'text/html' } });
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (post && req.headers.get('Origin') !== url.origin) return di(403);
     const buena = (env.CLAVE_PANEL || '').length >= 12 ? await llave(env.CLAVE_PANEL) : null;
