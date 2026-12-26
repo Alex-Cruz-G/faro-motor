@@ -26,12 +26,12 @@ export class Visitas extends DurableObject {
       CREATE INDEX IF NOT EXISTS por_dia ON visitas(dia)`);
   }
   guarda(v) {
-    const dia = hoy(), nueva = !this.sql.exec('SELECT 1 FROM visitas WHERE id=?', v.id).toArray().length;
+    const dia = hoy(), [ya] = this.sql.exec('SELECT clics FROM visitas WHERE id=?', v.id).toArray(), nueva = !ya;
     if (nueva) {
       // shortcut: 3.000 visitas al día para que nadie agote el plan gratis, subir si algún día se llega
       if (this.sql.exec('SELECT count(*) n FROM visitas WHERE dia=?', dia).one().n >= 3000) return;
       this.sql.exec("DELETE FROM visitas WHERE dia < date(?, '-25 months')", dia);
-    }
+    } else v.clics = JSON.stringify([...new Set([...JSON.parse(ya.clics), ...JSON.parse(v.clics)])].slice(0, 30));
     this.sql.exec(`INSERT INTO visitas VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET vistas=vistas|excluded.vistas, clics=excluded.clics,
       paso=max(paso,excluded.paso), servicio=coalesce(excluded.servicio,servicio), municipio=coalesce(excluded.municipio,municipio)`,
       v.id, dia, v.fuente, v.movil, v.vistas, v.clics, v.paso, v.servicio, v.municipio);
@@ -72,7 +72,7 @@ export default {
       if (!/^[0-9a-f-]{36}$/.test(v?.id)) return di(400);
       const paso = entero(v.paso, 5);
       await base().guarda({
-        id: v.id, fuente: fuente(v, ua), movil: /Mobi|Android|iPhone/i.test(ua) ? 1 : 0, vistas: entero(v.vistas, 511) | 1, paso,
+        id: v.id, fuente: fuente(v, ua), movil: /Mobi|Android|iPhone/i.test(ua) ? 1 : 0, vistas: entero(v.vistas, 511), paso,
         clics: JSON.stringify((Array.isArray(v.clics) ? v.clics : []).slice(0, 30).map(c => texto(c, 80)).filter(Boolean)),
         servicio: paso > 2 && ['Mantenimiento', 'Integral'].includes(v.servicio) ? v.servicio : null,
         municipio: paso > 2 && texto(v.municipio, 40) || null,
