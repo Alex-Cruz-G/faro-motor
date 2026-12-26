@@ -327,7 +327,7 @@ const USUARIO='faromotordetailing',API='https://api.cal.com/v2/',EVENTO={m:'mant
  AYUDA=()=>` Si sigue sin ir, reserva en <a href="https://cal.com/${USUARIO}/${EVENTO[v('pk')]}" target="_blank" rel="noopener">nuestro calendario</a> o escríbenos a <a href="mailto:faromotorcontact@gmail.com">faromotorcontact@gmail.com</a>.`;
 const NOM={m:'Mantenimiento',i:'Integral',t:'Turismo',g:'Grande',f:'Furgoneta',motor:'limpieza de motor',cuero:'hidratación de cuero',olores:'desinfección de olores'};
 const $=i=>document.getElementById(i),f=$('f'),pasos=[...f.querySelectorAll('.paso')];
-let paso=0,huecos={},pedido=0,enviando=false,enviado=false;
+let paso=0,huecos={},pedido=0,carga,enviando=false,enviado=false;
 const v=n=>(new FormData(f).get(n)||'').trim(),ex=()=>new FormData(f).getAll('ex');
 const tl=()=>talla(v('modelo'),v('sz')),precio=(pk=v('pk'))=>precioWeb(pk,tl(),v('dir'),ex(),v('gar')==='no');
 const dia=(s,o)=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('es-ES',o)};
@@ -361,7 +361,7 @@ function pinta(){const t=precio(),m=v('pk')==='m',e=ex(),eur=t===null?'A confirm
  // El botón dice que se paga: al reservar, el cliente ya acepta el precio
  $('sig').textContent=enviando?'Guardando tu cita…':paso<2?(paso?'Ver mi precio':'Continuar'):paso<3?'Continuar':t===null?'Enviar solicitud':`Reservar y pagar ${t}\u00a0€ el día de la cita`}
 function ve(n,foco=true){paso=n;pasos.forEach((s,i)=>s.hidden=i!==n);f.querySelectorAll('.prog i').forEach((b,i)=>b.classList.toggle('on',i<=n));
- $('count').textContent=`Paso ${n+1} de 4`;$('atras').hidden=!n;$('err').hidden=true;if(n===2)cargaHuecos();pinta();
+ $('count').textContent=`Paso ${n+1} de 4`;$('atras').hidden=!n;$('err').hidden=true;if(n===2)carga=cargaHuecos();pinta();
  if(foco){f.scrollIntoView({block:'start'});pasos[n].querySelector('h3').focus({preventScroll:true})}}
 const falla=html=>{$('err').innerHTML=html;$('err').hidden=false};
 // Rellena las preguntas del formulario de Cal.com. Las obligatorias que aquí no preguntamos van con la opción neutra;
@@ -392,7 +392,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(enviando)return;
   $('dt').textContent=t===null?'Solicitud recibida':'Cita reservada';
   $('dp').textContent=t===null?`Te guardamos el ${cuando}. Te escribimos con el precio y, si te encaja, la cita queda confirmada.`:`Te esperamos el ${cuando}. En unos minutos te llega un correo con el precio y los datos de tu cita. Si no lo ves, mira en la carpeta de spam.`;
   f.hidden=true;$('done').hidden=false;$('done').scrollIntoView({block:'start'});$('dt').focus({preventScroll:true})}
- catch(err){console.error(err);const h=v('hora');f.inert=false;ve(2);await cargaHuecos();
+ catch(err){console.error(err);const h=v('hora');f.inert=false;ve(2);await carga;
   // Sin respuesta clara del servidor la cita puede haberse guardado: no se le pide repetir a ciegas
   falla(enviado&&!(err.http<500)?'Se ha cortado la conexión y no sabemos si tu cita se ha guardado. Mira tu correo antes de repetirla.':v('hora')===h?'No hemos podido guardar tu cita.'+AYUDA():'Esa hora se acaba de ocupar. Elige otra y tus datos siguen puestos.')}
  finally{enviando=false;f.inert=false;pinta()}});
