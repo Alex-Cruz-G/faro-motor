@@ -4,8 +4,10 @@
   "name": "wandering-cake-1e34",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  // Necesario para las vistas previas de cada PR (npx wrangler preview).
-  "previews": {},
+  // Necesario para las vistas previas de cada PR (npx wrangler preview). Cada una lleva su propia base, aparte de la real.
+  "previews": {
+    "durable_objects": { "bindings": [{ "name": "VISITAS", "class_name": "Visitas" }] }
+  },
   "assets": {
     "directory": "./web",
     "not_found_handling": "404-page",
