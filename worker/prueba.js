@@ -24,11 +24,16 @@ A.equal((await p.context().cookies()).length,0);A.equal(await p.evaluate(()=>loc
 // 2: QR, se va  3: escritorio directo, pulsa duda
 p=await abre(devices['iPhone 13'],'/#presupuesto');await p.waitForTimeout(1600);await p.close();
 p=await abre({viewport:{width:1280,height:800}});await p.locator('#dudas .chip').nth(2).click();await p.waitForTimeout(1500);await p.goto(U+'/privacidad');await p.waitForTimeout(300);
+// 4: entra desde Google por la página de Integral y pasa a reservar: una sola visita, con su origen y el paquete ya elegido
+p=await abre(devices['iPhone 13'],'/limpieza-integral-tapiceria-coche-torrejon','https://www.google.com/');await p.waitForTimeout(1300);
+await p.click('main .btn');await p.waitForURL(/#presupuesto/);await p.waitForTimeout(1600);
+A.equal(await p.evaluate(()=>document.getElementById('f').elements.pk.value),'i');A.equal(p.url(),U+'/?servicio=integral#presupuesto');await p.close();
 // panel
 p=await abre({viewport:{width:1280,height:800}},'/panel');await p.waitForSelector('#in:not([hidden])');
 await p.fill('#clave','mala');await p.click('#in button');await p.waitForFunction(()=>document.getElementById('mal').textContent.includes('no es correcta'));
 await p.fill('#clave','una-clave-de-prueba');await p.click('#in button');await p.waitForSelector('#pan:not([hidden])');
-const l=await p.evaluate(()=>fetch('/api/panel').then(r=>r.json()));console.log(l);A.equal(l.length,3);
-A.deepEqual(l.map(x=>x.f).sort(),['Directo','Google','QR del flyer']);const r=l.find(x=>x.p===5);A.equal(r.u,'Coslada');A.equal(r.k,'Mantenimiento');A.equal(r.m,1);
-await p.goto(U+'/');await p.waitForTimeout(1500);A.equal(await p.evaluate(()=>fetch('/api/panel').then(r=>r.json()).then(x=>x.length)),3,'la suya no cuenta');
+const l=await p.evaluate(()=>fetch('/api/panel').then(r=>r.json()));console.log(l);A.equal(l.length,4);
+A.deepEqual(l.map(x=>x.f).sort(),['Directo','Google','Google','QR del flyer']);const r=l.find(x=>x.p===5);A.equal(r.u,'Coslada');A.equal(r.k,'Mantenimiento');A.equal(r.m,1);
+const g=l.find(x=>x.c.includes('Página Integral'));A.equal(g.f,'Google');A.ok(g.p>=1&&g.c.length>1);
+await p.goto(U+'/');await p.waitForTimeout(1500);A.equal(await p.evaluate(()=>fetch('/api/panel').then(r=>r.json()).then(x=>x.length)),4,'la suya no cuenta');
 console.log('errores',err,'OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)})
