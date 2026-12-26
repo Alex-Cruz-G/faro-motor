@@ -16,7 +16,7 @@ let p=await abre(devices['iPhone 13'],'/','https://www.google.com/');await p.wai
 await p.click('.first .btn');await p.waitForTimeout(1600);
 await p.fill('#modelo','Seat León');await p.check('[name=trat][value=No]',{force:true});await p.click('#sig');
 await p.fill('#dir','Calle Mayor 1, Coslada');await p.check('[name=gar][value=si]',{force:true});await p.click('#sig');
-await p.check('[name=dia]',{force:true});await p.check('[name=hora]',{force:true});await p.click('#sig');
+await p.waitForSelector('[name=dia]');await p.waitForTimeout(1000);await p.check('[name=dia]',{force:true});await p.check('[name=hora]',{force:true});await p.click('#sig');
 await p.fill('#nombre','Ana Prueba');await p.fill('#tel','600111222');await p.fill('#email','ana@example.com');await p.check('#acepto',{force:true});await p.click('#sig');
 await p.waitForSelector('#done:not([hidden])');await p.waitForTimeout(400);
 const u=p.sent.at(-1);console.log(u);A.equal(u.paso,5);A.ok(!/Ana|Mayor|600|León|@/.test(JSON.stringify(p.sent)));
