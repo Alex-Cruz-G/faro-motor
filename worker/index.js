@@ -36,6 +36,14 @@ export class Visitas extends DurableObject {
       paso=max(paso,excluded.paso), servicio=coalesce(excluded.servicio,servicio), municipio=coalesce(excluded.municipio,municipio)`,
       v.id, dia, v.fuente, v.movil, v.vistas, v.clics, v.paso, v.servicio, v.municipio);
   }
+  // Frena a quien prueba correos o códigos sin parar. Solo en memoria: no se guarda ninguna IP.
+  frena(ip) {
+    const ahora = Date.now(), f = this.intentos ??= new Map();
+    if (f.size > 5000) f.clear();
+    const l = (f.get(ip) || []).filter(t => ahora - t < 6e5);
+    f.set(ip, [...l, ahora]);
+    return l.length >= 20;
+  }
   lista() {
     return this.sql.exec(`SELECT CAST(julianday(?1)-julianday(dia) AS INT) d, fuente f, movil m, vistas s, clics c, paso p, servicio k, municipio u
       FROM visitas WHERE dia > date(?1, '-182 days')`, hoy()).toArray().map(v => ({ ...v, c: JSON.parse(v.c) }));
@@ -43,20 +51,64 @@ export class Visitas extends DurableObject {
 }
 
 const enc = new TextEncoder();
-async function llave(clave) {
+async function llave(clave, para = 'panel') {
   const k = await crypto.subtle.importKey('raw', enc.encode(clave), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode('panel'))).toHex();
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(para))).toHex();
 }
 const iguales = (a, b) => a.length === b.length && crypto.subtle.timingSafeEqual(enc.encode(a), enc.encode(b));
 const di = (status, headers) => new Response(null, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 
+// «Mi perfil»: aquí se comprueba quién es el cliente; las citas y los sellos los da el script de Google (Codigo.gs).
+// Necesita dos secretos en Cloudflare: CLAVE_PERFIL (20 letras o más, igual que en el script) y SCRIPT_URL (la URL /exec).
+const DIAS_SESION = 30;
+async function script(env, cuerpo) {
+  const r = await fetch(env.SCRIPT_URL + '?perfil=1', { method: 'POST', body: JSON.stringify({ ...cuerpo, clave: env.CLAVE_PERFIL }), signal: AbortSignal.timeout(25000) });
+  if (!r.ok) throw new Error('script ' + r.status);
+  const d = await r.json();
+  if (d.error === 'clave') throw new Error('CLAVE_PERFIL no coincide con la del script');
+  return d;
+}
+async function perfil(req, env, ctx, accion) {
+  if ((env.CLAVE_PERFIL || '').length < 20 || !env.SCRIPT_URL) return di(503);
+  const galleta = (v, dura) => ({ 'Set-Cookie': `perfil=${v}; Path=/api/perfil; Max-Age=${dura}; HttpOnly; Secure; SameSite=Strict` });
+  if (accion === 'salir') return di(204, galleta('', 0));
+  let d = {};
+  if (req.method === 'POST') {
+    const t = await req.text();
+    if (t.length > 1000) return di(413);
+    try { d = JSON.parse(t) || {}; } catch { return di(400); }
+  }
+  try {
+    if (accion === 'codigo' || accion === 'entrar') {
+      const email = texto(d.email, 120).toLowerCase();
+      if (!/^[^\s@|]+@[^\s@|]+\.[^\s@|]+$/.test(email)) return di(400);
+      if (await env.VISITAS.getByName('freno').frena(req.headers.get('CF-Connecting-IP') || '')) return di(429);
+      if (accion === 'codigo') {
+        // Se contesta igual y al momento, exista o no: así nadie averigua quién es cliente
+        ctx.waitUntil(script(env, { accion, email }).catch(e => console.error('perfil codigo', e.message)));
+        return di(204);
+      }
+      if (!/^\d{6}$/.test(d.codigo) || !(await script(env, { accion, email, codigo: d.codigo })).ok) return di(401);
+      const datos = `${btoa(String.fromCharCode(...enc.encode(email))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')}.${Date.now() + DIAS_SESION * 864e5}`;
+      return di(204, galleta(`${datos}.${await llave(env.CLAVE_PERFIL, 'sesion ' + datos)}`, DIAS_SESION * 86400));
+    }
+    const [, datos, quien, hasta, sello] = /(?:^|; )perfil=(([\w-]+)\.(\d+))\.([0-9a-f]{64})/.exec(req.headers.get('Cookie') || '') || [];
+    if (!datos || +hasta < Date.now() || !iguales(sello, await llave(env.CLAVE_PERFIL, 'sesion ' + datos))) return di(401);
+    const email = new TextDecoder().decode(Uint8Array.from(atob(quien.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+    const x = await script(env, { accion, email, uid: texto(d.uid, 100), inicio: texto(d.inicio, 40) });
+    return Response.json(x, { status: x.error ? 409 : 200, headers: { 'Cache-Control': 'no-store' } });
+  } catch (e) { console.error('perfil', accion, e.message); return di(502); }
+}
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), post = req.method === 'POST';
     // Verificación de Search Console: va aquí y no en web/ porque Cloudflare redirige los .html y Google necesita respuesta directa
     if (url.pathname === '/google0d7835f2cc8d0539.html') return new Response('google-site-verification: google0d7835f2cc8d0539.html', { headers: { 'Content-Type': 'text/html' } });
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (post && req.headers.get('Origin') !== url.origin) return di(403);
+    const accion = /^\/api\/perfil\/(codigo|entrar|ver|cancelar|cambiar|salir)$/.exec(url.pathname)?.[1];
+    if (accion && post !== (accion === 'ver')) return perfil(req, env, ctx, accion);
     const buena = (env.CLAVE_PANEL || '').length >= 12 ? await llave(env.CLAVE_PANEL) : null;
     const cookie = /(?:^|; )panel=([0-9a-f]{64})/.exec(req.headers.get('Cookie') || '')?.[1] || '';
     const dentro = !!buena && iguales(cookie, buena);

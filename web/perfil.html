@@ -1,0 +1,102 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi perfil | FARO MOTOR</title><meta name="robots" content="noindex"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="logo.png"><meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#16130F" media="(prefers-color-scheme: dark)"><link rel="preload" href="fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="servicios.css">
+<style>
+.pf{padding-block:var(--space-2xl) var(--section-gap);min-height:60vh}.pf h1{font-size:clamp(2.4rem,3vw + 1rem,4rem);max-width:16ch}.pf h2{font-size:clamp(1.7rem,1.6vw + 1rem,2.3rem)}
+.pf form{max-width:26rem;display:grid;gap:var(--space-md);margin-top:var(--space-xl)}.pf form p{margin:0}
+.pf label.lab{font-weight:500}
+.pf input[type=email],.pf input[type=text]{width:100%;min-height:52px;padding:0 var(--space-md);border:1px solid var(--color-muted);border-radius:0;background:var(--color-paper);color:var(--color-ink);font:inherit;font-size:1.0625rem}
+.pf #codigo{font-size:1.6rem;letter-spacing:.3em;font-variant-numeric:tabular-nums}
+.pf input:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.av{padding:var(--space-md);border-left:3px solid var(--color-accent-2);background:var(--color-paper-2)}
+#entra .lead{margin-top:var(--space-md)}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--space-md)}
+.dos{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-2xl) var(--gap-columns);align-items:start;margin-top:var(--space-2xl)}
+/* La tarjeta: siempre oscura, como la impresa */
+.tj{background:oklch(17% .012 60);color:oklch(96% .012 85);padding:clamp(20px,3vw,36px);display:grid;gap:var(--space-lg)}
+.tj .arr{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-md)}.tj h2{color:inherit;max-width:none}.tj .n{white-space:nowrap;color:oklch(86% .012 80)}
+.sl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.4vw,16px)}
+.sl li{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:1px solid oklch(96% .012 85/.3);color:oklch(80% .012 80);font-size:.95rem;font-variant-numeric:tabular-nums}
+.sl li svg{width:46%;height:46%}
+.sl .si{background:var(--brand-gold);border-color:var(--brand-gold)}.sl .si svg{fill:oklch(17% .012 60)}
+.sl .res{border:2px dashed var(--brand-gold);color:var(--brand-gold)}.sl .res svg{fill:none;stroke:var(--brand-gold);stroke-width:2}
+.tj .msg{color:oklch(92% .012 85);max-width:34em}.tj .ley{font-size:var(--text-sm);color:oklch(80% .012 80)}
+.ct{border-top:2px solid var(--color-rule-ink);margin-top:var(--space-lg)}.ct>li{padding-block:var(--space-lg);border-bottom:1px solid var(--color-rule);display:grid;gap:var(--space-xs)}
+.ct h3::first-letter{text-transform:uppercase}.ct .row{margin-top:var(--space-sm)}
+.ant li{padding-block:var(--space-md);grid-template-columns:minmax(0,1fr) auto;align-items:baseline}.ant h3{font-size:1rem}
+.pr{color:var(--color-accent-2);font-weight:500}
+.cam{display:grid;gap:var(--space-md);margin-top:var(--space-md);padding:var(--space-md);background:var(--color-paper-2)}
+.cam fieldset{border:0;margin:0;padding:0;min-width:0}.cam legend{font-weight:500;padding:0;margin-bottom:var(--space-xs)}
+.hs{display:flex;flex-wrap:wrap;gap:8px}.hs label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--color-muted);background:var(--color-paper);cursor:pointer}
+.hs input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.hs label:has(:checked){background:var(--color-accent);color:var(--color-accent-ink);border-color:var(--color-accent)}.hs label:has(:focus-visible){outline:2px solid var(--color-focus);outline-offset:2px}
+@media (max-width:899px){.dos{grid-template-columns:minmax(0,1fr)}.dos>:first-child{order:2}}
+</style></head><body>
+<header class="hd"><div class="bar"><a class="brand" href="/"><svg width="28" height="28" viewBox="0 0 48 48" role="img" aria-label="Símbolo Faro Motor"><path class="m1" d="M8 6H22L16 42H8Z"/><path class="m2" d="M26 6H42L40 16H24Z"/><path class="m3" d="M23 21H35L33.5 30H21.5Z"/></svg><span>FARO MOTOR</span></a>
+<nav aria-label="Secciones"><a href="/#servicios">Servicios</a><a href="/#proceso">Cómo trabajamos</a><a href="/#empresas">Empresas</a><a href="/#zona">Zona</a><a href="/#dudas">Dudas</a><a href="/perfil">Mi perfil</a></nav><a class="btn" href="/#presupuesto">Pedir cita</a></div></header>
+
+<main class="w pf">
+<p id="carga" class="muted" role="status">Cargando tu perfil…</p>
+<section id="entra" hidden><h1>Mi perfil</h1><p class="lead">Mira tus citas, cámbialas o cancélalas, y sigue los sellos de tu tarjeta. Entras con un código que te mandamos al correo, sin contraseña.</p>
+<form id="f1"><label class="lab" for="email">Correo con el que reservaste</label><input type="email" id="email" required maxlength="120" autocomplete="email"><button class="btn">Mandarme el código</button></form>
+<form id="f2" hidden><p id="mandado"></p><label class="lab" for="codigo">Código de 6 cifras</label><input type="text" id="codigo" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"><button class="btn">Entrar</button><p class="small">¿No te llega? Mira en correo no deseado. Solo lo mandamos si hay alguna cita con ese correo.</p><button type="button" class="btn btn--quiet" id="otro">Usar otro correo o pedir otro código</button></form>
+<noscript><p class="av">Para entrar necesitas JavaScript. También puedes escribirnos a <a href="mailto:faromotorcontact@gmail.com">faromotorcontact@gmail.com</a>.</p></noscript></section>
+<section id="dentro" hidden><div class="cab"><h1 id="hola" tabindex="-1"></h1><button class="btn btn--quiet" id="salir">Cerrar sesión</button></div>
+<div class="dos"><div><h2>Tu próxima cita</h2><ul class="ct" id="prox"></ul><div id="hist" hidden style="margin-top:var(--space-2xl)"><h2>Anteriores</h2><ul class="ct ant" id="ant"></ul></div></div>
+<section class="tj" aria-labelledby="tt"><div class="arr"><h2 id="tt">Tu tarjeta</h2><span class="n" id="num"></span></div><ol class="sl" id="sellos" style="list-style:none;margin:0;padding:0"></ol><p class="msg" id="msg"></p><p class="ley">Un sello por cada servicio pagado. Con el sello 6, desinfección de olores de regalo. Con los 10, tu siguiente Mantenimiento es gratis. <a href="/condiciones#sellos">Condiciones</a></p></section></div></section>
+<p id="aviso" class="av" role="alert" style="margin-top:var(--space-lg)" hidden></p>
+</main>
+
+<footer class="w"><p class="close">Cuidado, confianza y pasión por el automóvil.</p>
+<div class="row"><nav aria-label="Servicios"><a href="/lavado-coche-a-domicilio-torrejon">Lavado de coche a domicilio</a><a href="/limpieza-integral-tapiceria-coche-torrejon">Limpieza integral y de tapicería</a><a href="/limpieza-coches-empresa-torrejon">Limpieza de flotas y coches de empresa</a><a href="https://www.instagram.com/faromotordetailing/">Instagram</a><a href="https://www.tiktok.com/@faromotordetailing">TikTok</a></nav></div>
+<div class="row" style="margin-top:var(--space-lg)"><span>FARO MOTOR, Torrejón de Ardoz</span><nav aria-label="Legal"><a href="/aviso-legal">Aviso legal</a><a href="/privacidad">Privacidad</a><a href="/cookies">Cookies</a><a href="/condiciones">Condiciones</a></nav></div>
+</footer>
+<script>
+const $=i=>document.getElementById(i),FARO='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 6H22L16 42H8Z"/><path d="M26 6H42L40 16H24Z"/><path d="M23 21H35L33.5 30H21.5Z"/></svg>';
+const NOTA='Escríbenos a <a href="mailto:faromotorcontact@gmail.com">faromotorcontact@gmail.com</a> y lo vemos.';
+const avisa=h=>{$('aviso').innerHTML=h||'';$('aviso').hidden=!h;if(h)$('aviso').scrollIntoView({block:'nearest'})};
+const pide=async(a,d)=>{let r;try{r=await fetch('/api/perfil/'+a,d||a==='salir'?{method:'POST',body:JSON.stringify(d||{})}:{})}catch{return{http:0}}
+ let x={};if((r.headers.get('content-type')||'').includes('json'))x=await r.json();return{...x,http:r.status}};
+const e=(t,x,c)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n};
+const fecha=(s,o)=>new Date(s).toLocaleString('es-ES',{timeZone:'Europe/Madrid',...o}),cuando=s=>fecha(s,{weekday:'long',day:'numeric',month:'long'})+' a las '+fecha(s,{hour:'2-digit',minute:'2-digit'});
+const ocupado=async(b,texto,f)=>{const t=b.textContent;b.disabled=true;b.textContent=texto;try{return await f()}finally{b.disabled=false;b.textContent=t}};
+const fallo=h=>avisa(h===429?'Demasiados intentos. Espera 10 minutos y vuelve a probar.':h===503?'El perfil todavía no está disponible. '+NOTA:'No hemos podido conectar. Prueba otra vez en un momento. '+NOTA);
+function puerta(){$('carga').hidden=$('dentro').hidden=true;$('entra').hidden=false}
+async function carga(aviso){const d=await pide('ver');$('carga').hidden=true;
+ if(d.http===401)return puerta();if(d.http!==200){puerta();return fallo(d.http)}
+ $('entra').hidden=true;$('dentro').hidden=false;avisa(aviso);$('hola').textContent=d.nombre?'Hola, '+d.nombre:'Mi perfil';
+ $('num').textContent=d.sellos+' de 10';
+ $('sellos').replaceChildren(...Array.from({length:10},(_,i)=>{const l=e('li'),g=i<d.sellos,r=!g&&i<d.sellos+d.reservados;l.className=g?'si':r?'res':'';if(g||r)l.innerHTML=FARO;else l.textContent=i+1;
+  l.setAttribute('aria-label',`Sello ${i+1}: ${g?(i<2?'de regalo':'conseguido'):r?'reservado':'por conseguir'}`);l.setAttribute('role','listitem');return l}));
+ const q=10-d.sellos;$('msg').textContent=(q?`Te ${q===1?'queda 1 sello':`quedan ${q} sellos`} para tu Mantenimiento gratis.`:'Tarjeta completa: tu próximo Mantenimiento es gratis. Reserva como siempre y ese día no lo pagas.')+(d.reservados?' El hueco con la línea de puntos es de tu próxima cita: se rellena al terminar el trabajo.':'');
+ const viva=c=>['reservada','pendiente'].includes(c.estado),pr=d.citas.filter(viva).reverse(),an=d.citas.filter(c=>!viva(c));
+ $('prox').replaceChildren(...(pr.length?pr.map(cita):[(()=>{const l=e('li');l.append(e('p','No tienes ninguna cita reservada.','muted'));const r=e('div',null,'row'),a=e('a','Pedir cita','btn');a.href='/#presupuesto';r.append(a);l.append(r);return l})()]));
+ $('hist').hidden=!an.length;$('ant').replaceChildren(...an.map(c=>{const l=e('li'),i=e('div');i.append(e('h3',c.servicio+(c.coche?', '+c.coche:'')),e('p',fecha(c.inicio,{day:'numeric',month:'long',year:'numeric'}),'small'));l.append(i,e('span',c.estado==='hecha'?'Hecha':'Cancelada','small'));return l}))}
+function cita(c){const l=e('li');l.append(e('h3',cuando(c.inicio)),e('p',c.servicio+(c.coche?' para tu '+c.coche:'')+(c.total?`. ${c.total-(c.gratis||0)} €, IVA incluido`:'')));
+ if(c.premio)l.append(e('p',c.premio==='gratis'?'Este Mantenimiento es gratis con tu tarjeta.':'Con desinfección de olores de regalo, por tu sello 6.','pr'));
+ if(c.estado==='pendiente')l.append(e('p','Pendiente de confirmar.','small'));
+ if(!c.abierta){const p=e('p',null,'small');p.innerHTML='Faltan menos de 24 horas. Si necesitas cambiarla, escríbenos a <a href="mailto:faromotorcontact@gmail.com">faromotorcontact@gmail.com</a>.';l.append(p);return l}
+ const r=e('div',null,'row'),a=e('button','Cambiar día u hora','btn'),b=e('button','Cancelar cita','btn btn--quiet'),z=e('div');if(c.estado==='reservada')r.append(a);r.append(b);l.append(r,z);
+ a.onclick=()=>cambia(c,z,a);
+ b.onclick=()=>{const d=e('div',null,'cam'),q=e('div',null,'row'),si=e('button','Sí, cancelar','btn'),no=e('button','No, la mantengo','btn btn--quiet');d.append(e('p',`¿Seguro que quieres cancelar la cita del ${cuando(c.inicio)}?`),q);q.append(si,no);z.replaceChildren(d);si.focus();no.onclick=()=>{z.replaceChildren();b.focus()};
+  si.onclick=()=>ocupado(si,'Cancelando…',async()=>fin(await pide('cancelar',{uid:c.uid}),'Cita cancelada.'))};
+ return l}
+const ERR={tarde:'Ya faltan menos de 24 horas para esa cita. '+NOTA,hueco:'Esa hora ya no está libre. Elige otra.',cita:'No encontramos esa cita. Vuelve a cargar la página.',cal:'No hemos podido cancelarla. '+NOTA};
+async function fin(d,bien){if(d.http===200){await carga(bien);$('hola').focus({preventScroll:true});return true}if(d.http===401){puerta();return avisa('Tu sesión ha caducado. Entra otra vez.')}ERR[d.error]?avisa(ERR[d.error]):fallo(d.http)}
+// Horas libres de Cal.com, igual que al reservar. Si la cita lleva extras o recogida, tiene que caber entera.
+// shortcut: las horas que ocupa ahora esta misma cita salen como ocupadas; para moverla media hora hay que escribir
+async function cambia(c,z,boton){const d=e('div',null,'cam'),m=e('p','Buscando horas libres…');m.setAttribute('role','status');d.append(m);z.replaceChildren(d);avisa();let h;
+ try{const dia=x=>new Date(Date.now()+x*864e5).toISOString().slice(0,10),r=await fetch(`https://api.cal.com/v2/slots?eventTypeSlug=${c.servicio==='Integral'?'integral':'mantenimiento'}&username=faromotordetailing&start=${dia(0)}&end=${dia(35)}&timeZone=Europe/Madrid`,{headers:{'cal-api-version':'2024-09-04'},signal:AbortSignal.timeout(20000)});if(!r.ok)throw 0;h=(await r.json()).data}
+ catch{m.innerHTML='No hemos podido cargar las horas libres. '+NOTA;return}
+ const dias=Object.keys(h).sort().map(k=>{const l=new Set(h[k].map(x=>+new Date(x.start)));return[k,h[k].filter(x=>{const t=+new Date(x.start);if(t-Date.now()<864e5)return false;for(let i=30;i<=c.extra;i+=30)if(!l.has(t+i*6e4))return false;return true})]}).filter(x=>x[1].length);
+ if(!dias.length){m.innerHTML='Ahora mismo no quedan horas libres. '+NOTA;return}m.remove();
+ const grupo=(t,n,ops)=>{const s=e('fieldset'),g=e('div',null,'hs');s.append(e('legend',t),g);for(const[v,x]of ops){const b=e('label'),i=e('input');i.type='radio';i.name=n;i.value=v;b.append(i,x);g.append(b)}return s};
+ const f=e('form',null,'');f.style.cssText='margin:0;max-width:none';const hs=e('div'),q=e('div',null,'row'),si=e('button','Guardar el cambio','btn'),no=e('button','Dejarla como está','btn btn--quiet');no.type='button';no.onclick=()=>{z.replaceChildren();boton.focus()};q.append(si,no);si.disabled=true;
+ f.append(grupo('Día','dia',dias.map(([k,x])=>[k,fecha(x[0].start,{weekday:'short',day:'numeric',month:'short'})])),hs,q);d.append(f);f.querySelector('input').focus();
+ f.oninput=ev=>{if(ev.target.name==='dia')hs.replaceChildren(grupo('Hora','hora',dias.find(x=>x[0]===ev.target.value)[1].map(x=>[x.start,fecha(x.start,{hour:'2-digit',minute:'2-digit'})])));si.disabled=!new FormData(f).get('hora')};
+ f.onsubmit=ev=>{ev.preventDefault();const inicio=new FormData(f).get('hora');ocupado(si,'Guardando…',async()=>{const x=await pide('cambiar',{uid:c.uid,inicio});if(!await fin(x,'Cita cambiada: '+cuando(inicio)+'.')&&x.error==='hueco')cambia(c,z,boton).then(()=>avisa(ERR.hueco))})}}
+$('f1').onsubmit=ev=>{ev.preventDefault();avisa();ocupado(ev.submitter||$('f1').lastElementChild,'Enviando…',async()=>{const d=await pide('codigo',{email:$('email').value.trim()});if(d.http!==204)return fallo(d.http);
+ $('f1').hidden=true;$('f2').hidden=false;$('mandado').textContent=`Si hay citas con ${$('email').value.trim()}, te llega un código en un minuto. Caduca en 10.`;$('codigo').value='';$('codigo').focus()})};
+$('f2').onsubmit=ev=>{ev.preventDefault();avisa();ocupado($('f2').querySelector('.btn'),'Entrando…',async()=>{const d=await pide('entrar',{email:$('email').value.trim(),codigo:$('codigo').value});
+ if(d.http===204){$('f2').hidden=true;$('f1').hidden=false;await carga();$('hola').focus({preventScroll:true})}else if(d.http===401)avisa('El código no es correcto o ha caducado. Revísalo o pide otro.');else fallo(d.http)})};
+$('otro').onclick=()=>{avisa();$('f2').hidden=true;$('f1').hidden=false;$('email').focus()};
+$('salir').onclick=async()=>{await pide('salir');puerta()};
+carga();
+</script></body></html>
