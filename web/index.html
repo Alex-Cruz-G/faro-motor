@@ -277,7 +277,7 @@ footer .credits{margin-top:var(--space-md);font-size:var(--text-sm);color:var(--
 <p class="hint">Puedes cambiar o cancelar sin coste hasta 24 horas antes.</p>
 <noscript><p class="note">Para reservar aquí necesitas JavaScript. También puedes hacerlo en <a href="https://cal.com/faromotordetailing">nuestro calendario</a>.</p></noscript>
 </form>
-<div class="done" id="done" hidden><h3 tabindex="-1" id="dt"></h3><p class="note" id="dp"></p></div>
+<div class="done" id="done" hidden><h3 tabindex="-1" id="dt"></h3><p class="note" id="dp"></p><p class="note">En «Mi perfil» ves tu cita y tus sellos, y puedes cambiarla o cancelarla. Entra con el correo de la reserva. La primera vez creas tu contraseña.</p><a class="btn" href="/perfil" style="margin-top:var(--space-lg)">Ir a Mi perfil</a></div>
 <aside aria-label="Resumen de tu cita"><p class="eyebrow">Tu cita</p><dl id="res"></dl><p class="hint">Sábados de 9:00 a 20:00 y domingos de 9:00 a 14:00. Las citas se guardan en Cal.com (EE. UU.). <a href="/privacidad">Más información</a>.</p></aside>
 </div></div></section>
 </main>
@@ -412,7 +412,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(enviando)return;
  enviando=true;enviado=false;f.inert=true;pinta();
  try{await reserva();
   $('dt').textContent=t===null?'Solicitud recibida':'Cita reservada';
-  $('dp').textContent=t===null?`Te guardamos el ${cuando}. Te escribimos con el precio y, si te encaja, la cita queda confirmada.`:`Te esperamos el ${cuando}. En unos minutos te llega un correo con el precio y los datos de tu cita. Si no lo ves, mira en la carpeta de spam. Puedes cambiarla o cancelarla en «Mi perfil».`;
+  $('dp').textContent=t===null?`Te guardamos el ${cuando}. Te escribimos con el precio y, si te encaja, la cita queda confirmada.`:`Te esperamos el ${cuando}. En unos minutos te llega un correo con el precio y los datos de tu cita. Si no lo ves, mira en la carpeta de spam.`;
   f.hidden=true;$('done').hidden=false;$('done').scrollIntoView({block:'start'});$('dt').focus({preventScroll:true})}
  catch(err){console.error(err);const h=v('hora');f.inert=false;previa={};ve(2);await carga;
   // Sin respuesta clara del servidor la cita puede haberse guardado: no se le pide repetir a ciegas
