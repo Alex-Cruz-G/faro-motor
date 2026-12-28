@@ -24,7 +24,8 @@ export class Visitas extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS visitas(id TEXT PRIMARY KEY, dia TEXT NOT NULL, fuente TEXT, movil INT, vistas INT, clics TEXT, paso INT, servicio TEXT, municipio TEXT);
       CREATE INDEX IF NOT EXISTS por_dia ON visitas(dia);
-      CREATE TABLE IF NOT EXISTS claves(quien TEXT PRIMARY KEY, clave TEXT NOT NULL, desde INT NOT NULL)`);
+      CREATE TABLE IF NOT EXISTS claves(quien TEXT PRIMARY KEY, clave TEXT NOT NULL, desde INT NOT NULL);
+      CREATE TABLE IF NOT EXISTS fichas(quien TEXT PRIMARY KEY, datos TEXT NOT NULL, desde INT NOT NULL)`);
   }
   guarda(v) {
     const dia = hoy(), [ya] = this.sql.exec('SELECT clics FROM visitas WHERE id=?', v.id).toArray(), nueva = !ya;
@@ -48,6 +49,15 @@ export class Visitas extends DurableObject {
   // Contraseñas de «Mi perfil» (instancia «perfiles»): ni el correo ni la contraseña se guardan, solo sus huellas.
   clave(quien) { return this.sql.exec('SELECT clave, desde FROM claves WHERE quien=?', quien).toArray()[0] || null; }
   ponClave(quien, clave) { this.sql.exec('INSERT OR REPLACE INTO claves VALUES(?,?,?)', quien, clave, Date.now()); }
+  // Copia cifrada de las citas y sellos de cada cliente, para enseñarlos al momento mientras se pregunta al script (tarda segundos).
+  ficha(quien) { return { clave: this.clave(quien), datos: this.sql.exec("SELECT datos FROM fichas WHERE quien=? AND desde > ?", quien, Date.now() - 30 * 864e5).toArray()[0]?.datos || '' }; }
+  // «desde» es cuándo se preguntó: una respuesta vieja que llega tarde no pisa a una nueva ni a un cambio hecho después
+  ponFicha(quien, datos, desde) {
+    this.sql.exec('DELETE FROM fichas WHERE desde < ?', Date.now() - 30 * 864e5);
+    this.sql.exec('INSERT INTO fichas VALUES(?,?,?) ON CONFLICT(quien) DO UPDATE SET datos=excluded.datos, desde=excluded.desde WHERE excluded.desde >= desde', quien, datos, desde);
+    this.ctx.storage.setAlarm(Date.now() + 31 * 864e5);
+  }
+  alarm() { this.sql.exec('DELETE FROM fichas WHERE desde < ?', Date.now() - 30 * 864e5); }
   lista() {
     return this.sql.exec(`SELECT CAST(julianday(?1)-julianday(dia) AS INT) d, fuente f, movil m, vistas s, clics c, paso p, servicio k, municipio u
       FROM visitas WHERE dia > date(?1, '-182 days')`, hoy()).toArray().map(v => ({ ...v, c: JSON.parse(v.c) }));
@@ -74,6 +84,24 @@ async function script(env, cuerpo) {
   if (d.error === 'clave') throw new Error('CLAVE_PERFIL no coincide con la del script');
   return d;
 }
+// La ficha se guarda cifrada con una llave que sale de CLAVE_PERFIL y del correo
+const aes = async (env, email) => crypto.subtle.importKey('raw', Uint8Array.fromHex(await llave(env.CLAVE_PERFIL, 'ficha ' + email)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function cifra(env, email, x) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  return iv.toHex() + new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(env, email), enc.encode(JSON.stringify(x)))).toHex();
+}
+async function descifra(env, email, t) {
+  try {
+    const b = Uint8Array.fromHex(t);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, await aes(env, email), b.slice(12))));
+  } catch { return null; } // sin copia o con otra CLAVE_PERFIL: se pregunta al script
+}
+/** Pregunta al script y guarda la copia. */
+async function verScript(env, perfiles, quien, email, soloConCitas) {
+  const desde = Date.now(), x = await script(env, { accion: 'ver', email });
+  if (!x.error && (x.citas.length || !soloConCitas)) await perfiles.ponFicha(quien, await cifra(env, email, x), desde);
+  return x;
+}
 async function perfil(req, env, ctx, accion) {
   if ((env.CLAVE_PERFIL || '').length < 20 || !env.SCRIPT_URL) return di(503);
   const galleta = (v, dura) => ({ 'Set-Cookie': `perfil=${v}; Path=/api/perfil; Max-Age=${dura}; HttpOnly; Secure; SameSite=Strict` });
@@ -85,19 +113,21 @@ async function perfil(req, env, ctx, accion) {
     try { d = JSON.parse(t) || {}; } catch { return di(400); }
   }
   try {
-    const perfiles = env.VISITAS.getByName('perfiles'), firma = x => llave(env.CLAVE_PERFIL, x);
+    // weur: que estén cerca de los clientes y no de quien los estrene
+    const cerca = n => env.VISITAS.getByName(n, { locationHint: 'weur' }), perfiles = cerca('perfiles'), firma = x => llave(env.CLAVE_PERFIL, x);
     if (accion === 'codigo' || accion === 'entrar' || accion === 'crear') {
       const email = texto(d.email, 120).toLowerCase();
       if (!/^[^\s@|]+@[^\s@|]+\.[^\s@|]+$/.test(email)) return di(400);
-      const freno = env.VISITAS.getByName('freno');
-      if (await freno.frena(req.headers.get('CF-Connecting-IP') || '') || (accion === 'entrar' && await freno.frena('correo ' + email))) return di(429);
+      const freno = cerca('freno-eu'), quien = await firma('correo ' + email);
+      if ((await Promise.all([freno.frena(req.headers.get('CF-Connecting-IP') || ''), accion === 'entrar' && freno.frena('correo ' + email)])).some(Boolean)) return di(429);
       if (accion === 'codigo') {
         // Se contesta igual y al momento, exista o no: así nadie averigua quién es cliente
-        ctx.waitUntil(script(env, { accion, email }).catch(e => console.error('perfil codigo', e.message)));
+        // Y mientras lee el correo se prepara su ficha, para que la primera vez también salga al momento
+        ctx.waitUntil(script(env, { accion, email }).then(() => verScript(env, perfiles, quien, email, true)).catch(e => console.error('perfil codigo', e.message)));
         return di(204);
       }
       if (!/^[0-9a-f]{64}$/.test(d.clave)) return di(400);
-      const quien = await firma('correo ' + email), huella = await firma(`clave ${email} ${d.clave}`);
+      const huella = await firma(`clave ${email} ${d.clave}`);
       if (accion === 'crear') {
         if (!/^\d{6}$/.test(d.codigo) || !(await script(env, { accion: 'entrar', email, codigo: d.codigo })).ok) return di(401);
         await perfiles.ponClave(quien, huella);
@@ -109,10 +139,20 @@ async function perfil(req, env, ctx, accion) {
     if (!datos || +hasta < Date.now() || !iguales(sello, await firma('sesion ' + datos))) return di(401);
     const email = new TextDecoder().decode(Uint8Array.from(atob(quien.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
     // Al cambiar la contraseña se cierran las sesiones que hubiera abiertas
-    const suya = await perfiles.clave(await firma('correo ' + email));
+    const suyo = await firma('correo ' + email), { clave: suya, datos: copia } = await perfiles.ficha(suyo);
     if (!suya || +hasta - DIAS_SESION * 864e5 < suya.desde) return di(401);
+    const json = (x, status = 200) => Response.json(x, { status, headers: { 'Cache-Control': 'no-store' } });
+    if (accion === 'ver') {
+      // «copia» avisa a la página de que tiene que volver a pedirlo con ?ya para ponerlo al día
+      const x = !new URL(req.url).searchParams.has('ya') && await descifra(env, email, copia);
+      if (x) return json({ ...x, copia: true });
+      const nueva = verScript(env, perfiles, suyo, email);
+      ctx.waitUntil(nueva.catch(() => {})); // aunque cierre la página, la copia queda al día
+      return json(await nueva);
+    }
     const x = await script(env, { accion, email, uid: texto(d.uid, 100), inicio: texto(d.inicio, 40) });
-    return Response.json(x, { status: x.error ? 409 : 200, headers: { 'Cache-Control': 'no-store' } });
+    if (!x.error) await perfiles.ponFicha(suyo, '', Date.now()); // la copia ya no vale
+    return json(x, x.error ? 409 : 200);
   } catch (e) { console.error('perfil', accion, e.message); return di(502); }
 }
 

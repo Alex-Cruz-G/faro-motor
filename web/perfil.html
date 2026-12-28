@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi perfil | FARO MOTOR</title><meta name="robots" content="noindex"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="logo.png"><meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#16130F" media="(prefers-color-scheme: dark)"><link rel="preload" href="fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="servicios.css">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi perfil | FARO MOTOR</title><meta name="robots" content="noindex"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="logo.png"><meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#16130F" media="(prefers-color-scheme: dark)"><link rel="preload" href="fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><script>const primera=fetch("/api/perfil/ver").catch(()=>0)</script><link rel="stylesheet" href="servicios.css">
 <style>
 .pf{padding-block:var(--space-2xl) var(--section-gap);min-height:60vh}.pf h1{font-size:clamp(2.4rem,3vw + 1rem,4rem);max-width:16ch}.pf h2{font-size:clamp(1.7rem,1.6vw + 1rem,2.3rem)}
 .pf form{max-width:26rem;display:grid;gap:var(--space-md);margin-top:var(--space-xl)}.pf form p{margin:0}
@@ -40,6 +40,7 @@
 <form id="f2" hidden><p id="mandado"></p><input type="email" id="de" autocomplete="username" readonly hidden><label class="lab" for="codigo">Código de 6 cifras</label><input type="text" id="codigo" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"><label class="lab" for="nueva">Elige tu contraseña</label><input type="password" id="nueva" required minlength="8" maxlength="100" autocomplete="new-password" aria-describedby="regla"><p class="small" id="regla">8 caracteres o más.</p><label class="ver"><input type="checkbox" data-ver="nueva"> Ver la contraseña</label><button class="btn">Guardar y entrar</button><p class="small">¿No te llega el código? Mira en correo no deseado. Solo lo mandamos si hay alguna cita con ese correo.</p><button type="button" class="btn btn--quiet" id="otro">Volver</button></form>
 <noscript><p class="av">Para entrar necesitas JavaScript. También puedes escribirnos a <a href="mailto:faromotorcontact@gmail.com">faromotorcontact@gmail.com</a>.</p></noscript></section>
 <section id="dentro" hidden><div class="cab"><h1 id="hola" tabindex="-1"></h1><button class="btn btn--quiet" id="salir">Cerrar sesión</button></div>
+<p id="alDia" class="small" role="status" style="min-height:1.6em;margin:0"></p>
 <div class="dos"><div><h2>Tu próxima cita</h2><ul class="ct" id="prox"></ul><div id="hist" hidden style="margin-top:var(--space-2xl)"><h2>Anteriores</h2><ul class="ct ant" id="ant"></ul></div></div>
 <section class="tj" aria-labelledby="tt"><div class="arr"><h2 id="tt">Tu tarjeta</h2><span class="n" id="num"></span></div><ol class="sl" id="sellos" style="list-style:none;margin:0;padding:0"></ol><p class="msg" id="msg"></p><p class="ley">Un sello por cada servicio pagado. Con el sello 6, desinfección de olores de regalo. Con los 10, tu siguiente Mantenimiento es gratis. <a href="/condiciones#sellos">Condiciones</a></p></section></div></section>
 <p id="aviso" class="av" role="alert" style="margin-top:var(--space-lg)" hidden></p>
@@ -53,16 +54,22 @@
 const $=i=>document.getElementById(i),FARO='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 6H22L16 42H8Z"/><path d="M26 6H42L40 16H24Z"/><path d="M23 21H35L33.5 30H21.5Z"/></svg>';
 const NOTA='Escríbenos a <a href="mailto:faromotorcontact@gmail.com">faromotorcontact@gmail.com</a> y lo vemos.';
 const avisa=h=>{$('aviso').innerHTML=h||'';$('aviso').hidden=!h;if(h)$('aviso').scrollIntoView({block:'nearest'})};
-const pide=async(a,d)=>{let r;try{r=await fetch('/api/perfil/'+a,d||a==='salir'?{method:'POST',body:JSON.stringify(d||{})}:{})}catch{return{http:0}}
- let x={};if((r.headers.get('content-type')||'').includes('json'))x=await r.json();return{...x,http:r.status}};
+const lee=async r=>{if(!r)return{http:0};let x={};try{if((r.headers.get('content-type')||'').includes('json'))x=await r.json()}catch{return{http:0}}return{...x,http:r.status}};
+const pide=async(a,d)=>lee(await fetch('/api/perfil/'+a,d||a==='salir'?{method:'POST',body:JSON.stringify(d||{})}:{}).catch(()=>0));
 const e=(t,x,c)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n};
 const fecha=(s,o)=>new Date(s).toLocaleString('es-ES',{timeZone:'Europe/Madrid',...o}),cuando=s=>fecha(s,{weekday:'long',day:'numeric',month:'long'})+' a las '+fecha(s,{hour:'2-digit',minute:'2-digit'});
 const ocupado=async(b,texto,f)=>{const t=b.textContent;b.disabled=true;b.textContent=texto;try{return await f()}finally{b.disabled=false;b.textContent=t}};
 const fallo=h=>avisa(h===429?'Demasiados intentos. Espera 10 minutos y vuelve a probar.':h===503?'El perfil todavía no está disponible. '+NOTA:'No hemos podido conectar. Prueba otra vez en un momento. '+NOTA);
-function puerta(){$('carga').hidden=$('dentro').hidden=true;$('entra').hidden=false}
-async function carga(aviso){const d=await pide('ver');$('carga').hidden=true;
+function puerta(){vez++;visto=null;$('alDia').textContent='';$('carga').hidden=$('dentro').hidden=true;$('entra').hidden=false}
+// Primero lo último que sabemos, al momento; y por detrás se pregunta a la hoja de citas y se repinta solo si algo ha cambiado
+let vez=0,visto,ficha;
+async function carga(r){const d=await(r?lee(await r):pide('ver'));$('carga').hidden=true;
  if(d.http===401)return puerta();if(d.http!==200){puerta();return fallo(d.http)}
- $('entra').hidden=true;$('dentro').hidden=false;avisa(aviso);$('hola').textContent=d.nombre?'Hola, '+d.nombre:'Mi perfil';
+ $('entra').hidden=true;$('dentro').hidden=false;avisa();pinta(d);if(d.copia)pon()}
+async function pon(){const v=++vez;$('alDia').textContent='Comprobando si hay cambios…';const d=await pide('ver?ya');if(v!==vez)return;$('alDia').textContent='';
+ if(d.http===401)return puerta();if(d.http===200)pinta(d);else avisa('No hemos podido comprobar si hay cambios. Vuelve a cargar la página en un momento.')}
+function pinta({copia,http,...d}){const j=JSON.stringify(d);if(j===visto)return;visto=j;ficha=d;
+ $('hola').textContent=d.nombre?'Hola, '+d.nombre:'Mi perfil';
  $('num').textContent=d.sellos+' de 10';
  $('sellos').replaceChildren(...Array.from({length:10},(_,i)=>{const l=e('li'),g=i<d.sellos,r=!g&&i<d.sellos+d.reservados;l.className=g?'si':r?'res':'';if(g||r)l.innerHTML=FARO;else l.textContent=i+1;
   l.setAttribute('aria-label',`Sello ${i+1}: ${g?(i<2?'de regalo':'conseguido'):r?'reservado':'por conseguir'}`);l.setAttribute('role','listitem');return l}));
@@ -77,10 +84,10 @@ function cita(c){const l=e('li');l.append(e('h3',cuando(c.inicio)),e('p',c.servi
  const r=e('div',null,'row'),a=e('button','Cambiar día u hora','btn'),b=e('button','Cancelar cita','btn btn--quiet'),z=e('div');if(c.estado==='reservada')r.append(a);r.append(b);l.append(r,z);
  a.onclick=()=>cambia(c,z,a);
  b.onclick=()=>{const d=e('div',null,'cam'),q=e('div',null,'row'),si=e('button','Sí, cancelar','btn'),no=e('button','No, la mantengo','btn btn--quiet');d.append(e('p',`¿Seguro que quieres cancelar la cita del ${cuando(c.inicio)}?`),q);q.append(si,no);z.replaceChildren(d);si.focus();no.onclick=()=>{z.replaceChildren();b.focus()};
-  si.onclick=()=>ocupado(si,'Cancelando…',async()=>fin(await pide('cancelar',{uid:c.uid}),'Cita cancelada.'))};
+  si.onclick=()=>ocupado(si,'Cancelando…',async()=>fin(await pide('cancelar',{uid:c.uid}),'Cita cancelada.',()=>{c.estado='cancelada';ficha.reservados=Math.max(0,ficha.reservados-1)}))};
  return l}
 const ERR={tarde:'Ya faltan menos de 24 horas para esa cita. '+NOTA,hueco:'Esa hora ya no está libre. Elige otra.',cita:'No encontramos esa cita. Vuelve a cargar la página.',cal:'No hemos podido cancelarla. '+NOTA};
-async function fin(d,bien){if(d.http===200){await carga(bien);$('hola').focus({preventScroll:true});return true}if(d.http===401){puerta();return avisa('Tu sesión ha caducado. Entra otra vez.')}ERR[d.error]?avisa(ERR[d.error]):fallo(d.http)}
+async function fin(d,bien,cambio){if(d.http===200){avisa(bien);cambio();pinta({...ficha});pon();$('hola').focus({preventScroll:true});return true}if(d.http===401){puerta();return avisa('Tu sesión ha caducado. Entra otra vez.')}ERR[d.error]?avisa(ERR[d.error]):fallo(d.http)}
 // Horas libres de Cal.com, igual que al reservar. Si la cita lleva extras o recogida, tiene que caber entera.
 // shortcut: las horas que ocupa ahora esta misma cita salen como ocupadas; para moverla media hora hay que escribir
 async function cambia(c,z,boton){const d=e('div',null,'cam'),m=e('p','Buscando horas libres…');m.setAttribute('role','status');d.append(m);z.replaceChildren(d);avisa();let h;
@@ -92,7 +99,7 @@ async function cambia(c,z,boton){const d=e('div',null,'cam'),m=e('p','Buscando h
  const f=e('form',null,'');f.style.cssText='margin:0;max-width:none';const hs=e('div'),q=e('div',null,'row'),si=e('button','Guardar el cambio','btn'),no=e('button','Dejarla como está','btn btn--quiet');no.type='button';no.onclick=()=>{z.replaceChildren();boton.focus()};q.append(si,no);si.disabled=true;
  f.append(grupo('Día','dia',dias.map(([k,x])=>[k,fecha(x[0].start,{weekday:'short',day:'numeric',month:'short'})])),hs,q);d.append(f);f.querySelector('input').focus();
  f.oninput=ev=>{if(ev.target.name==='dia')hs.replaceChildren(grupo('Hora','hora',dias.find(x=>x[0]===ev.target.value)[1].map(x=>[x.start,fecha(x.start,{hour:'2-digit',minute:'2-digit'})])));si.disabled=!new FormData(f).get('hora')};
- f.onsubmit=ev=>{ev.preventDefault();const inicio=new FormData(f).get('hora');ocupado(si,'Guardando…',async()=>{const x=await pide('cambiar',{uid:c.uid,inicio});if(!await fin(x,'Cita cambiada: '+cuando(inicio)+'.')&&x.error==='hueco')cambia(c,z,boton).then(()=>avisa(ERR.hueco))})}}
+ f.onsubmit=ev=>{ev.preventDefault();const inicio=new FormData(f).get('hora');ocupado(si,'Guardando…',async()=>{const x=await pide('cambiar',{uid:c.uid,inicio});if(!await fin(x,'Cita cambiada: '+cuando(inicio)+'.',()=>{c.inicio=inicio})&&x.error==='hueco')cambia(c,z,boton).then(()=>avisa(ERR.hueco))})}}
 const correo=()=>$('email').value.trim().toLowerCase();
 // La contraseña no sale del navegador: se manda su huella
 const huella=async x=>{const c=new TextEncoder(),k=await crypto.subtle.importKey('raw',c.encode(x.normalize('NFC')),'PBKDF2',false,['deriveBits']);
@@ -107,5 +114,5 @@ $('f2').onsubmit=ev=>{ev.preventDefault();avisa();ocupado($('f2').querySelector(
  if(d.http===204)await entrado();else if(d.http===401)avisa('El código no es correcto o ha caducado. Revísalo o vuelve y pide otro.');else fallo(d.http)})};
 $('otro').onclick=()=>{avisa();$('f2').hidden=true;$('f1').hidden=false;$('email').focus()};
 $('salir').onclick=async()=>{await pide('salir');puerta()};
-carga();
+carga(primera);
 </script></body></html>
